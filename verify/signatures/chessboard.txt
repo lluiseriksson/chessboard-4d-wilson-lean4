@@ -1,0 +1,227 @@
+YangMills.RG.Balaban.gibbs_integral {L n : ℕ} [NeZero L] [NeZero n] (β : ℝ)
+  (F : YangMills.RG.Plaquette.Config 4 L n → ℝ) :
+  ∫ (A : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)), F A ∂YangMills.RG.Balaban.gibbs L n β =
+    (∫ (x : YangMills.PosEdge 4 L → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        F (YangMills.gaugeConfigEquiv x) *
+          YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv x) ∂YangMills.RG.Plaquette.productLaw 4 L n) /
+      ∫ (x : YangMills.PosEdge 4 L → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv x) ∂YangMills.RG.Plaquette.productLaw 4 L n
+YangMills.RG.ReflPos.Reflection.map_glue.{u_1, u_2} {ι : Type u_1} {G : Type u_2} [Fintype ι] [MeasurableSpace G]
+  {μ : MeasureTheory.Measure G} (ρ : YangMills.RG.ReflPos.Reflection ι G μ) [MeasureTheory.IsProbabilityMeasure μ] :
+  MeasureTheory.Measure.map ρ.glue
+      ((MeasureTheory.Measure.pi fun x => μ).prod
+        ((MeasureTheory.Measure.pi fun x => μ).prod (MeasureTheory.Measure.pi fun x => μ))) =
+    MeasureTheory.Measure.pi fun x => μ
+YangMills.RG.ReflPos.Reflection.rp_nonneg.{u_1, u_2} {ι : Type u_1} {G : Type u_2} [Fintype ι] [MeasurableSpace G]
+  {μ : MeasureTheory.Measure G} (ρ : YangMills.RG.ReflPos.Reflection ι G μ) [MeasureTheory.IsProbabilityMeasure μ]
+  {F : (ι → G) → ℝ} (hm : Measurable F) (hb : ∃ K, ∀ (X : ι → G), |F X| ≤ K) (hF : ρ.Plus F) :
+  0 ≤ ∫ (X : ι → G), F X * F (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ
+YangMills.RG.ReflPos.Reflection.rp_cs.{u_1, u_2} {ι : Type u_1} {G : Type u_2} [Fintype ι] [MeasurableSpace G]
+  {μ : MeasureTheory.Measure G} (ρ : YangMills.RG.ReflPos.Reflection ι G μ) [MeasureTheory.IsProbabilityMeasure μ]
+  {F H : (ι → G) → ℝ} (hFm : Measurable F) (hHm : Measurable H) (hFb : ∃ K, ∀ (X : ι → G), |F X| ≤ K)
+  (hHb : ∃ K, ∀ (X : ι → G), |H X| ≤ K) (hF : ρ.Plus F) (hH : ρ.Plus H) :
+  (∫ (X : ι → G), F X * H (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ) ^ 2 ≤
+    (∫ (X : ι → G), F X * F (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ) *
+      ∫ (X : ι → G), H X * H (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ
+YangMills.RG.BalabanCubeBridge.sunHaar_inv {n : ℕ} [NeZero n] :
+  MeasureTheory.MeasurePreserving (fun g => g⁻¹) (YangMills.sunHaarProb n) (YangMills.sunHaarProb n)
+YangMills.RG.BalabanCubeBridge.radius_hol_refl {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ) (hm : m < L)
+  (X : YangMills.RG.Plaquette.Links 4 (2 * L) n) (p : YangMills.ConcretePlaquette 4 (2 * L)) :
+  YangMills.RG.Plaquette.radius
+      ((YangMills.gaugeConfigEquiv ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ X)).plaquetteHolonomy
+        p) =
+    YangMills.RG.Plaquette.radius
+      ((YangMills.gaugeConfigEquiv X).plaquetteHolonomy (YangMills.RG.BalabanCubeBridge.plRefl k m hm p))
+YangMills.RG.BalabanCubeBridge.plusW_add {L : ℕ} (k : Fin 4) (m : ℕ) (hm : m < L)
+  (p : YangMills.ConcretePlaquette 4 (2 * L)) :
+  YangMills.RG.BalabanCubeBridge.plusW k m p +
+      YangMills.RG.BalabanCubeBridge.plusW k m (YangMills.RG.BalabanCubeBridge.plRefl k m hm p) =
+    1
+YangMills.RG.BalabanCubeBridge.density_factor {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ) (hm : m < L) (β : ℝ)
+  (X : YangMills.RG.Plaquette.Links 4 (2 * L) n) :
+  YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv X) =
+    YangMills.RG.BalabanCubeBridge.halfWeight k m n β X *
+      YangMills.RG.BalabanCubeBridge.halfWeight k m n β ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ X)
+YangMills.RG.BalabanCubeBridge.gibbs_bad_refl {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ) (hm : m < L) (β δ : ℝ)
+  (S T : Finset (YangMills.ConcretePlaquette 4 (2 * L))) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+      (YangMills.RG.Plaquette.bad n δ (S ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) T)) =
+    (∫ (X : YangMills.PosEdge 4 (2 * L) → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.BalabanCubeBridge.halfObs k m n β δ S X *
+          YangMills.RG.BalabanCubeBridge.halfObs k m n β δ T
+            ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ
+              X) ∂YangMills.RG.Plaquette.productLaw 4 (2 * L) n) /
+      ∫ (x : YangMills.PosEdge 4 (2 * L) → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv x) ∂YangMills.RG.Plaquette.productLaw 4 (2 * L) n
+YangMills.RG.BalabanCubeBridge.wilson_reflection_positive {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ)
+  (hm : m < L) (β δ : ℝ) (S : Finset (YangMills.ConcretePlaquette 4 (2 * L)))
+  (hS : ∀ p ∈ S, YangMills.RG.BalabanCubeBridge.ClosedPlus k m p) :
+  0 ≤
+    ∫ (X : YangMills.PosEdge 4 (2 * L) → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+      YangMills.RG.BalabanCubeBridge.halfObs k m n β δ S X *
+        YangMills.RG.BalabanCubeBridge.halfObs k m n β δ S
+          ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ X) ∂YangMills.RG.Plaquette.productLaw 4 (2 * L) n
+YangMills.RG.BalabanCubeBridge.gibbs_reflection_cs {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ) (hm : m < L)
+  (β δ : ℝ) (S T : Finset (YangMills.ConcretePlaquette 4 (2 * L)))
+  (hS : ∀ p ∈ S, YangMills.RG.BalabanCubeBridge.ClosedPlus k m p)
+  (hT : ∀ p ∈ T, YangMills.RG.BalabanCubeBridge.ClosedPlus k m p) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+        (YangMills.RG.Plaquette.bad n δ (S ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) T)) ^
+      2 ≤
+    (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+        (YangMills.RG.Plaquette.bad n δ (S ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) S)) *
+      (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+        (YangMills.RG.Plaquette.bad n δ (T ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) T))
+YangMills.RG.Chessboard.chessboard.{u_1} {L : ℕ} {V : Type u_1} [Fintype V] (hL : 0 < L) {ι : V → V}
+  (hι : Function.Involutive ι) (φ : (Fin (2 * L) → V) → ℝ) (h0 : ∀ (σ : Fin (2 * L) → V), 0 ≤ φ σ)
+  (hCS :
+    ∀ (m : ℕ) (hm : m < L) (σ : Fin (2 * L) → V),
+      φ σ ^ 2 ≤ φ (YangMills.RG.Chessboard.reflPlus ι m hm σ) * φ (YangMills.RG.Chessboard.reflMinus ι m hm σ))
+  (σ : Fin (2 * L) → V) : φ σ ≤ ∏ t, φ (YangMills.RG.Chessboard.diss ι t (σ t)) ^ (↑(2 * L))⁻¹
+YangMills.RG.BalabanCubeBridge.pattern_cs {L n : ℕ} [NeZero L] [NeZero n] (β δ : ℝ) (π : YangMills.RG.BlockMono.Plane 4)
+  (k : Fin 4) (m : ℕ) (hm : m < L) (σ : Fin (2 * L) → YangMills.RG.BalabanCubeBridge.Cell L) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+        (YangMills.RG.BalabanCubeBridge.realize (YangMills.RG.BalabanCubeBridge.cellDir π k) k σ) ^
+      2 ≤
+    YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+        (YangMills.RG.BalabanCubeBridge.realize (YangMills.RG.BalabanCubeBridge.cellDir π k) k
+          (YangMills.RG.Chessboard.reflPlus
+            (YangMills.RG.BalabanCubeBridge.swapι (YangMills.RG.BalabanCubeBridge.cellDir π k)) m hm σ)) *
+      YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+        (YangMills.RG.BalabanCubeBridge.realize (YangMills.RG.BalabanCubeBridge.cellDir π k) k
+          (YangMills.RG.Chessboard.reflMinus
+            (YangMills.RG.BalabanCubeBridge.swapι (YangMills.RG.BalabanCubeBridge.cellDir π k)) m hm σ))
+YangMills.RG.BalabanCubeBridge.realize_diss {L : ℕ} [NeZero L] (c : Bool) (k : Fin 4)
+  (S : Finset (YangMills.FinBox 4 (2 * L))) (t : Fin (2 * L)) :
+  YangMills.RG.BalabanCubeBridge.realize c k
+      (YangMills.RG.Chessboard.diss (YangMills.RG.BalabanCubeBridge.swapι c) t
+        (YangMills.RG.BalabanCubeBridge.sliceCell k S t)) =
+    YangMills.RG.BalabanCubeBridge.spread c k t S
+YangMills.RG.BalabanCubeBridge.chess_dir {L n : ℕ} [NeZero L] [NeZero n] (β δ : ℝ) (π : YangMills.RG.BlockMono.Plane 4)
+  (k : Fin 4) (S : Finset (YangMills.FinBox 4 (2 * L))) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π S ≤
+    ∏ t,
+      YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+          (YangMills.RG.BalabanCubeBridge.spread (YangMills.RG.BalabanCubeBridge.cellDir π k) k t S) ^
+        (↑(2 * L))⁻¹
+YangMills.RG.BalabanCubeBridge.chessboard_plane {L n : ℕ} [NeZero L] [NeZero n] (β δ : ℝ)
+  (π : YangMills.RG.BlockMono.Plane 4) (S : Finset (YangMills.FinBox 4 (2 * L))) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π S ≤
+    ∏ x ∈ S,
+      YangMills.RG.BalabanCubeBridge.planeProb n β δ π (YangMills.RG.BalabanCubeBridge.parityClass π x) ^
+        (↑(2 * L) ^ 4)⁻¹
+YangMills.RG.BalabanCubeBridge.card_parityClass {L : ℕ} (π : YangMills.RG.BlockMono.Plane 4)
+  (τ : YangMills.FinBox 4 (2 * L)) : (YangMills.RG.BalabanCubeBridge.parityClass π τ).card = 4 * L ^ 4
+YangMills.RG.Balaban.haar_entropy (n : ℕ) [NeZero n] {ρ : ℝ} (hr : 0 < ρ) :
+  -Real.log (YangMills.RG.Plaquette.ballMass n ρ) ≤ YangMills.RG.Balaban.entropy n ρ
+YangMills.RG.Balaban.peierls_faces {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ}
+  (S : Finset (YangMills.ConcretePlaquette 4 L)) (hs : S.Nonempty) (hd : 0 < δ) (hb : 0 ≤ β)
+  (ht : YangMills.RG.Balaban.threshold L n S.card δ ≤ β) :
+  (YangMills.RG.Balaban.gibbs L n β).real (YangMills.RG.Plaquette.bad n δ S) ≤ YangMills.RG.Balaban.penalty n S.card β δ
+YangMills.RG.BalabanCubeBridge.threshold_parity_le {L n : ℕ} [NeZero L] {δ : ℝ} (hd : 0 < δ) :
+  YangMills.RG.Balaban.threshold (2 * L) n (4 * L ^ 4) δ ≤ 128 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √776)
+YangMills.RG.BalabanCubeBridge.uniform_peierls_plane {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ) (hb : 0 ≤ β)
+  (ht : YangMills.RG.Balaban.threshold (2 * L) n (4 * L ^ 4) δ ≤ β) (π : YangMills.RG.BlockMono.Plane 4)
+  (S : Finset (YangMills.FinBox 4 (2 * L))) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π S ≤ Real.exp (-β * δ ^ 2 * ↑S.card / (32 * ↑n))
+YangMills.RG.BalabanCubeBridge.uniform_peierls_faces {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ) (hb : 0 ≤ β)
+  (hβ : 128 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √776) ≤ β)
+  (S : Finset (YangMills.ConcretePlaquette 4 (2 * L))) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Plaquette.bad n δ S) ≤
+    Real.exp (-β * δ ^ 2 * ↑S.card / (192 * ↑n))
+YangMills.RG.BalabanCubeBridge.card_selections {L : ℕ} (B : Finset (YangMills.FinBox 4 L)) :
+  Fintype.card (YangMills.RG.BalabanCubeBridge.Selection B) = 96 ^ B.card
+YangMills.RG.BalabanCubeBridge.uniform_peierls {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ) (hb : 0 ≤ β)
+  (hβ : YangMills.RG.BalabanCubeBridge.parityThreshold n δ ≤ β) (B : Finset (YangMills.FinBox 4 L)) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Balaban.contains n δ B) ≤
+    Real.exp (-β * δ ^ 2 * ↑B.card / (384 * ↑n))
+YangMills.RG.BalabanCubeBridge.expected_blocks_le_uniform {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ)
+  (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.parityThreshold n δ ≤ β) :
+  ∫ (A : YangMills.GaugeConfig 4 (2 * L) ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+      ↑(YangMills.RG.Balaban.blocks A δ).card ∂YangMills.RG.Balaban.gibbs (2 * L) n β ≤
+    ↑L ^ 4 * Real.exp (-β * δ ^ 2 / (384 * ↑n))
+YangMills.RG.Balaban.coarse_face_of_good {L n : ℕ} [NeZero L] [NeZero n] {δ : ℝ}
+  {A : YangMills.RG.Plaquette.Config 4 (2 * L) n} (p : YangMills.ConcretePlaquette 4 L)
+  (h : YangMills.RG.Balaban.Good A δ p.site) :
+  YangMills.RG.Plaquette.radius ((YangMills.RG.blockMap L A).plaquetteHolonomy p) ≤ 4 * δ
+YangMills.RG.BalabanCubeBridge.sum_cubeFaceCost_eq {N n : ℕ} [NeZero N] [NeZero n]
+  (A : YangMills.RG.Plaquette.Config 4 N n) :
+  ∑ Q, YangMills.RG.BalabanCubeBridge.cubeFaceCost A Q = 4 * YangMills.RG.BlockMono.totalWilsonCost n A
+YangMills.RG.BalabanCubeBridge.badCubes_card_le {N : ℕ} [NeZero N] (B : Finset (YangMills.FinBox 4 N)) :
+  (YangMills.RG.BalabanCubeBridge.badCubes B).card ≤ 16 * B.card
+YangMills.RG.BalabanCubeBridge.good_coarseCube_shadow_le {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n) {δ : ℝ}
+  (hd : 0 ≤ δ) (A : YangMills.RG.Plaquette.Config 4 (2 * L) n) (Q : YangMills.RG.BalabanCubeBridge.ConcreteCube L)
+  (hQ : Q ∉ YangMills.RG.BalabanCubeBridge.badCubes (YangMills.RG.Balaban.blocks A δ)) :
+  YangMills.RG.BalabanCubeBridge.cubeEqCost (YangMills.RG.blockMap L A) Q -
+      2 * YangMills.RG.BalabanCubeBridge.cubeFaceCost (YangMills.RG.blockMap L A) Q ≤
+    8 / 3 * √(Sun.beta ↑n) * δ * YangMills.RG.BalabanCubeBridge.cubeFaceCost (YangMills.RG.blockMap L A) Q
+YangMills.RG.BalabanCubeBridge.cubeShadow_le_ceiling {N n : ℕ} [NeZero N] [NeZero n] (hn : 2 ≤ n)
+  (A : YangMills.RG.Plaquette.Config 4 N n) (Q : YangMills.RG.BalabanCubeBridge.ConcreteCube N) :
+  YangMills.RG.BalabanCubeBridge.cubeEqCost A Q - 2 * YangMills.RG.BalabanCubeBridge.cubeFaceCost A Q ≤
+    YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n
+YangMills.RG.BalabanCubeBridge.blockMap_cubeShadow_pointwise {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n) {δ : ℝ}
+  (hd : 0 ≤ δ) (A : YangMills.RG.Plaquette.Config 4 (2 * L) n) :
+  YangMills.RG.BalabanCubeBridge.totalEqCost n (YangMills.RG.blockMap L A) -
+      8 * YangMills.RG.BlockMono.totalWilsonCost n (YangMills.RG.blockMap L A) ≤
+    32 / 3 * √(Sun.beta ↑n) * δ * YangMills.RG.BlockMono.totalWilsonCost n (YangMills.RG.blockMap L A) +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * ↑(YangMills.RG.Balaban.blocks A δ).card
+YangMills.RG.BalabanCubeBridge.effectiveMeasure_cubeShadow_of_count {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n)
+  {δ K : ℝ} (hd : 0 ≤ δ) (μ : MeasureTheory.Measure (YangMills.RG.Plaquette.Config 4 (2 * L) n))
+  [MeasureTheory.IsProbabilityMeasure μ]
+  (hk : ∫ (A : YangMills.RG.Plaquette.Config 4 (2 * L) n), ↑(YangMills.RG.Balaban.blocks A δ).card ∂μ ≤ K) :
+  ∫ (V : YangMills.GaugeConfig 4 L (YangMills.RG.Plaquette.SU n)),
+      YangMills.RG.BalabanCubeBridge.totalEqCost n V -
+        8 * YangMills.RG.BlockMono.totalWilsonCost n V ∂YangMills.RG.effectiveMeasure L μ ≤
+    32 / 3 * √(Sun.beta ↑n) * δ *
+        ∫ (V : YangMills.GaugeConfig 4 L (YangMills.RG.Plaquette.SU n)),
+          YangMills.RG.BlockMono.totalWilsonCost n V ∂YangMills.RG.effectiveMeasure L μ +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * K
+YangMills.RG.BalabanCubeBridge.intensive_cubeShadow {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n) {δ β : ℝ} (hd : 0 < δ)
+  (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.parityThreshold n δ ≤ β) :
+  (∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.BalabanCubeBridge.totalEqCost n V -
+          8 *
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+      ↑L ^ 4 ≤
+    32 / 3 * √(Sun.beta ↑n) * δ *
+        ((∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+          ↑L ^ 4) +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * Real.exp (-β * δ ^ 2 / (384 * ↑n))
+YangMills.RG.BalabanCubeBridge.uniform_peierls_faces_of_chessboard {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ}
+  (hd : 0 < δ) (hb : 0 ≤ β) (hβ : 32 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √224) ≤ β)
+  (hchess : YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard (2 * L) n β δ)
+  (S : Finset (YangMills.ConcretePlaquette 4 (2 * L))) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Plaquette.bad n δ S) ≤
+    Real.exp (-β * δ ^ 2 * ↑S.card / (48 * ↑n))
+YangMills.RG.BalabanCubeBridge.uniform_peierls_of_chessboard {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ)
+  (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.uniformThreshold n δ ≤ β)
+  (hchess : YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard (2 * L) n β δ) (B : Finset (YangMills.FinBox 4 L)) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Balaban.contains n δ B) ≤
+    Real.exp (-β * δ ^ 2 * ↑B.card / (96 * ↑n))
+YangMills.RG.BalabanCubeBridge.intensive_cubeShadow_of_chessboard {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n) {δ β : ℝ}
+  (hd : 0 < δ) (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.uniformThreshold n δ ≤ β)
+  (hchess : YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard (2 * L) n β δ) :
+  (∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.BalabanCubeBridge.totalEqCost n V -
+          8 *
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+      ↑L ^ 4 ≤
+    32 / 3 * √(Sun.beta ↑n) * δ *
+        ((∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+          ↑L ^ 4) +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * Real.exp (-β * δ ^ 2 / (96 * ↑n))
+Sun.special_flat {ι : Type} [Fintype ι] [DecidableEq ι] (hn : 2 ≤ Fintype.card ι) {x y : Sun.G ι} (hx : Sun.special x)
+  (hy : Sun.special y) : Sun.Flat (√(Sun.beta (Sun.dim ι))) (↑x - ↑y)
+Sun.Hex.key {ι : Type} [Fintype ι] [DecidableEq ι] {k : ℝ} (h : Sun.Hex ι) (hk : 0 ≤ k) (g : h.Good k) : h.R ≤ k * h.P
+Sun.Hex.special_bounds {ι : Type} [Fintype ι] [DecidableEq ι] (h : Sun.Hex ι) (hn : 2 ≤ Fintype.card ι) (hs : h.SU) :
+  h.defect ≤ 4 * √(Sun.dim ι * Sun.beta (Sun.dim ι)) * h.pairs ∧
+    h.equators - 2 * h.faces ≤ √(Sun.dim ι * Sun.beta (Sun.dim ι)) * (2 / (3 * √3)) * h.faces * √h.faces ∧
+      h.equators ≤ 8 / 3 * h.faces ∧ h.equators - 2 * h.faces ≤ 2
+Sun.odd_gap {ι : Type} [Fintype ι] [DecidableEq ι] (hn : 2 ≤ Fintype.card ι) (ho : Odd (Fintype.card ι)) (h : Sun.Hex ι)
+  (hs : h.SU) : h.equators - 2 * h.faces ≤ 1 + Real.cos (Real.pi / Sun.dim ι)

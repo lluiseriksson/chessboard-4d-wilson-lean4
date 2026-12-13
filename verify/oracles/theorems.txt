@@ -1,0 +1,50 @@
+'YangMills.RG.Balaban.gibbs_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.ReflPos.Reflection.map_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.ReflPos.Reflection.rp_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.ReflPos.Reflection.rp_cs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.sunHaar_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.radius_hol_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.plusW_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.density_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.gibbs_bad_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.wilson_reflection_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.gibbs_reflection_cs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.Chessboard.chessboard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.pattern_cs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.realize_diss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.chess_dir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.chessboard_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.card_parityClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.Balaban.haar_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.Balaban.peierls_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.threshold_parity_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.uniform_peierls_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.uniform_peierls_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.card_selections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.uniform_peierls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.expected_blocks_le_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.Balaban.coarse_face_of_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.sum_cubeFaceCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.badCubes_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.good_coarseCube_shadow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.cubeShadow_le_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.blockMap_cubeShadow_pointwise' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.RG.BalabanCubeBridge.effectiveMeasure_cubeShadow_of_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.RG.BalabanCubeBridge.intensive_cubeShadow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.RG.BalabanCubeBridge.uniform_peierls_faces_of_chessboard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.RG.BalabanCubeBridge.uniform_peierls_of_chessboard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.RG.BalabanCubeBridge.intensive_cubeShadow_of_chessboard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sun.special_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.Hex.key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.Hex.special_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.odd_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

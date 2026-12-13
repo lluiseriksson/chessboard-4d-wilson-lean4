@@ -1,0 +1,110 @@
+@[reducible] def YangMills.RG.Balaban.gibbs : (L n : ℕ) →
+  [inst : NeZero L] →
+    [NeZero n] → ℝ → MeasureTheory.Measure (YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)) :=
+fun L n [NeZero L] [NeZero n] β => YangMills.RG.wilsonGibbsMeasure n (-(β / ↑n))
+def YangMills.RG.Balaban.density : {L n : ℕ} →
+  [inst : NeZero L] → [NeZero n] → ℝ → YangMills.RG.Plaquette.Config 4 L n → ℝ :=
+fun {L n} [NeZero L] [NeZero n] β A =>
+  Real.exp (-β * ∑ p, YangMills.RG.Balaban.defect (YangMills.GaugeConfig.plaquetteHolonomy A p))
+def YangMills.RG.Balaban.defect : {n : ℕ} → [NeZero n] → YangMills.RG.Plaquette.SU n → ℝ :=
+fun {n} [NeZero n] U => 1 - YangMills.fundamentalObservable n U / ↑n
+def YangMills.RG.Plaquette.bad : {d L : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero L] →
+      (n : ℕ) → ℝ → Finset (YangMills.ConcretePlaquette d L) → Set (YangMills.RG.Plaquette.Config d L n) :=
+fun {d L} [NeZero d] [NeZero L] n δ S =>
+  {A | ∀ p ∈ S, δ ≤ YangMills.RG.Plaquette.radius (YangMills.GaugeConfig.plaquetteHolonomy A p)}
+def YangMills.RG.Balaban.Good : {L n : ℕ} →
+  [inst : NeZero L] → YangMills.RG.Plaquette.Config 4 (2 * L) n → ℝ → YangMills.FinBox 4 L → Prop :=
+fun {L n} [NeZero L] A δ y =>
+  ∀ (p : YangMills.ConcretePlaquette 4 (2 * L)),
+    YangMills.RG.Balaban.base p.site = y →
+      YangMills.RG.Plaquette.radius (YangMills.GaugeConfig.plaquetteHolonomy A p) ≤ δ
+def YangMills.RG.Balaban.largeFaces : {L n : ℕ} →
+  [inst : NeZero L] → YangMills.RG.Plaquette.Config 4 (2 * L) n → ℝ → Finset (YangMills.ConcretePlaquette 4 (2 * L)) :=
+fun {L n} [NeZero L] A δ => {p | δ < YangMills.RG.Plaquette.radius (YangMills.GaugeConfig.plaquetteHolonomy A p)}
+def YangMills.RG.Balaban.blocks : {L n : ℕ} →
+  [inst : NeZero L] → YangMills.RG.Plaquette.Config 4 (2 * L) n → ℝ → Finset (YangMills.FinBox 4 L) :=
+fun {L n} [NeZero L] A δ =>
+  Finset.image (fun p => YangMills.RG.Balaban.base p.site) (YangMills.RG.Balaban.largeFaces A δ)
+def YangMills.RG.Balaban.contains : {L : ℕ} →
+  [inst : NeZero L] → (n : ℕ) → ℝ → Finset (YangMills.FinBox 4 L) → Set (YangMills.RG.Plaquette.Config 4 (2 * L) n) :=
+fun {L} [NeZero L] n δ B => {A | B ⊆ YangMills.RG.Balaban.blocks A δ}
+def YangMills.RG.BalabanCubeBridge.ClosedPlus : {L : ℕ} → Fin 4 → ℕ → YangMills.ConcretePlaquette 4 (2 * L) → Prop :=
+fun {L} k m p =>
+  if k = p.dir1 ∨ k = p.dir2 then YangMills.RG.Chessboard.inPlus L m (p.site k)
+  else m ≤ ↑(p.site k) ∧ ↑(p.site k) ≤ m + L
+def YangMills.RG.BalabanCubeBridge.plusW : {L : ℕ} → Fin 4 → ℕ → YangMills.ConcretePlaquette 4 (2 * L) → ℝ :=
+fun {L} k m p =>
+  if k = p.dir1 ∨ k = p.dir2 then if YangMills.RG.Chessboard.inPlus L m (p.site k) then 1 else 0
+  else if m < ↑(p.site k) ∧ ↑(p.site k) < m + L then 1 else if ↑(p.site k) = m ∨ ↑(p.site k) = m + L then 1 / 2 else 0
+def YangMills.RG.BalabanCubeBridge.halfWeight : {L : ℕ} →
+  [NeZero L] → Fin 4 → ℕ → (n : ℕ) → [NeZero n] → ℝ → YangMills.RG.Plaquette.Links 4 (2 * L) n → ℝ :=
+fun {L} [NeZero L] k m n [NeZero n] β X =>
+  Real.exp
+    (-β *
+      ∑ p,
+        YangMills.RG.BalabanCubeBridge.plusW k m p *
+          YangMills.RG.Balaban.defect ((YangMills.gaugeConfigEquiv X).plaquetteHolonomy p))
+def YangMills.RG.BalabanCubeBridge.halfObs : {L : ℕ} →
+  [NeZero L] →
+    Fin 4 →
+      ℕ →
+        (n : ℕ) →
+          [NeZero n] →
+            ℝ → ℝ → Finset (YangMills.ConcretePlaquette 4 (2 * L)) → YangMills.RG.Plaquette.Links 4 (2 * L) n → ℝ :=
+fun {L} [NeZero L] k m n [NeZero n] β δ S X =>
+  (YangMills.RG.Plaquette.bad n δ S).indicator 1 (YangMills.gaugeConfigEquiv X) *
+    YangMills.RG.BalabanCubeBridge.halfWeight k m n β X
+def YangMills.RG.BalabanCubeBridge.cellDir : YangMills.RG.BlockMono.Plane 4 → Fin 4 → Bool :=
+fun π k => decide (k = (↑π).1 ∨ k = (↑π).2)
+def YangMills.RG.BalabanCubeBridge.spread : {L : ℕ} →
+  Bool → Fin 4 → Fin (2 * L) → Finset (YangMills.FinBox 4 (2 * L)) → Finset (YangMills.FinBox 4 (2 * L)) :=
+fun {L} c k t S => {x | Function.update x k t ∈ S ∧ (c = true ∨ ↑(x k) % 2 = ↑t % 2)}
+def YangMills.RG.BalabanCubeBridge.parityClass : {L : ℕ} →
+  YangMills.RG.BlockMono.Plane 4 → YangMills.FinBox 4 (2 * L) → Finset (YangMills.FinBox 4 (2 * L)) :=
+fun {L} π τ => {x | ∀ (k : Fin 4), YangMills.RG.BalabanCubeBridge.cellDir π k = true ∨ ↑(x k) % 2 = ↑(τ k) % 2}
+def YangMills.RG.BalabanCubeBridge.planeProb : {L : ℕ} →
+  [NeZero L] →
+    (n : ℕ) → [NeZero n] → ℝ → ℝ → YangMills.RG.BlockMono.Plane 4 → Finset (YangMills.FinBox 4 (2 * L)) → ℝ :=
+fun {L} [NeZero L] n [NeZero n] β δ π S =>
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+    (YangMills.RG.Plaquette.bad n δ (YangMills.RG.BalabanCubeBridge.siteFaces π S))
+def YangMills.RG.Balaban.mesh : ℕ → ℝ → ℕ :=
+fun n ρ => ⌊2 * ↑n / ρ⌋₊ + 1
+def YangMills.RG.Balaban.entropy : ℕ → ℝ → ℝ :=
+fun n ρ => 2 * ↑n ^ 2 * Real.log (2 * ↑(YangMills.RG.Balaban.mesh n ρ) + 1)
+def YangMills.RG.Balaban.comparisonRadius : ℕ → ℕ → ℝ → ℝ :=
+fun L m δ => √(↑m * δ ^ 2 / (32 * (YangMills.RG.Balaban.faces L + 1)))
+def YangMills.RG.Balaban.threshold : ℕ → ℕ → ℕ → ℝ → ℝ :=
+fun L n m δ =>
+  8 * ↑n *
+      (YangMills.RG.Balaban.bonds L * YangMills.RG.Balaban.entropy n (YangMills.RG.Balaban.comparisonRadius L m δ)) /
+    (↑m * δ ^ 2)
+def YangMills.RG.BalabanCubeBridge.parityThreshold : ℕ → ℝ → ℝ :=
+fun n δ => max (128 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √776)) (384 * ↑n * Real.log 96 / δ ^ 2)
+def YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard : (N n : ℕ) → [NeZero N] → [NeZero n] → ℝ → ℝ → Prop :=
+fun N n [NeZero N] [NeZero n] β δ =>
+  ∀ (π : YangMills.RG.BlockMono.Plane 4),
+    ∀ S ⊆ YangMills.RG.BalabanCubeBridge.planeFaces N π,
+      (YangMills.RG.Balaban.gibbs N n β).real (YangMills.RG.Plaquette.bad n δ S) ≤
+        (YangMills.RG.Balaban.gibbs N n β).real
+            (YangMills.RG.Plaquette.bad n δ (YangMills.RG.BalabanCubeBridge.planeFaces N π)) ^
+          (↑S.card / ↑N ^ 4)
+def YangMills.RG.BalabanCubeBridge.uniformThreshold : ℕ → ℝ → ℝ :=
+fun n δ => max (32 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √224)) (96 * ↑n * Real.log 96 / δ ^ 2)
+def YangMills.RG.effectiveMeasure.{u_1} : {d : ℕ} →
+  [inst : NeZero d] →
+    {G : Type u_1} →
+      [inst_1 : Group G] →
+        [inst_2 : MeasurableSpace G] →
+          (M : ℕ) →
+            [inst_3 : NeZero M] →
+              MeasureTheory.Measure (YangMills.GaugeConfig d (2 * M) G) →
+                MeasureTheory.Measure (YangMills.GaugeConfig d M G) :=
+fun {d} [NeZero d] {G} [Group G] [MeasurableSpace G] M [NeZero M] μ =>
+  MeasureTheory.Measure.map (YangMills.RG.blockMap M) μ
+def YangMills.RG.BalabanCubeBridge.cubeExcessCeiling : ℕ → ℝ :=
+fun n => if Even n then 2 else 1 + Real.cos (Real.pi / ↑n)
+def Sun.beta : ℝ → ℝ :=
+fun n => (n ^ 2 - 3 * n + 3) / (n * (n - 1))

@@ -1,0 +1,1367 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scale=0.88]{tgheros}
+\usepackage[scale=0.91]{tgcursor}
+\usepackage{microtype,booktabs,tikz,fancyhdr,titlesec}
+\usepackage[a4paper,textwidth=153mm,textheight=239mm,centering,headheight=15pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[pdfencoding=auto,psdextra]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{navy}{HTML}{182D49}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{475B70}
+\definecolor{tint}{HTML}{E6F2F1}
+\hypersetup{colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdfauthor={Llu\'is Eriksson},
+ pdftitle={Site reflections and the parity chessboard estimate on the four-dimensional torus},
+ pdfsubject={Volume-independent Peierls bounds for the Wilson law in Lean 4}}
+\author{Llu\'is Eriksson}
+\title{Site reflections and the parity chessboard estimate on the four-dimensional torus}
+\date{}
+\linespread{1.06}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.2pt}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}Site reflections and parity}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[R]{\small\sffamily\color{slate}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\sffamily\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{navy}}{\color{teal}\thesection}{.65em}{}
+\titlespacing*{\section}{0pt}{1.7ex}{1.2ex}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\bfseries\color{navy}#1}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcounter{thm}
+\newcommand{\result}[2]{\par\medskip\refstepcounter{thm}\label{#1}%
+ \noindent{\sffamily\bfseries\color{teal}Theorem \thethm\quad #2.}\enspace\ignorespaces}
+\newcommand{\thm}[1]{Theorem~\ref{#1}}
+\newcommand{\pf}{\par\smallskip\noindent\textit{Proof.}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\(\color{teal}\square\)\par}
+\newcommand{\sect}[1]{\clearpage\section{#1}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\doi}[1]{\par\nobreak\noindent\href{https://doi.org/#1}{\small\sffamily DOI #1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\begin{document}
+\thispagestyle{opening}
+\noindent{\sffamily\bfseries\color{teal} LATTICE GAUGE THEORY\hfill LEAN 4}\par
+\vspace{2mm}\hrule height .6pt\vspace{6mm}
+{\sffamily\bfseries\color{navy}\fontsize{22}{26}\selectfont\noindent
+Site reflections and the parity chessboard\\
+estimate on the four-dimensional torus\par}
+\vspace{3mm}
+{\sffamily\large\color{teal}\noindent Volume-independent Peierls bounds for the Wilson law in Lean 4\par}
+\vspace{3mm}
+{\sffamily\noindent Llu\'is Eriksson, \"Ostersund, Sweden, \href{mailto:editor@airr.science}{editor@airr.science}\par}
+\vspace{4mm}
+\noindent\textbf{Abstract.}
+We prove a chessboard estimate for large plaquettes under the \(\SU(n)\)
+Wilson law on the periodic lattice of side \(2L\) in four dimensions.
+Reflections through sites give a positive form for weighted half-space
+events at every real coupling. They spread a plaquette throughout its
+two spanning directions and preserve parity in both transverse directions.
+Each resulting event constrains \(4L^4\) of the \(16L^4\) plaquettes
+of its orientation. This fraction suffices to pay the cost of the
+partition function uniformly in \(L\). Above explicit thresholds the
+Peierls exponents per specified face and per specified bad block are
+\(\beta\delta^2/(192n)\) and \(\beta\delta^2/(384n)\).
+The quarter, and with it a factor four in both exponents, is a limitation
+of using site reflections alone. Reflections in planes bisecting links
+are classical at nonnegative coupling and are expected to reach the whole
+orientation. They are not formalized here, and the stronger estimate
+enters only as an explicit hypothesis.
+For one straight blocking step we bound the mean excess of equatorial
+loop cost over eight times the Wilson cost per coarse site. We give
+the finite-volume proofs and a concordance with their Lean 4 formalization.
+
+\topic{Why one quarter suffices}
+A comparison with configurations whose every link is close to the identity
+gives a lower bound on the partition function. Its logarithmic cost grows
+like the volume. A single prescribed large face, considered in isolation,
+cannot absorb this cost at fixed coupling. The useful order of operations
+is to reflect first, pay for a positive density of large faces, and then
+take the root dictated by the reflections.
+
+Write \(P_\pi(S)\) for the probability that every plaquette of orientation
+\(\pi\) based in \(S\) has Frobenius radius at least \(\delta\). Let
+\(C_\pi(x)\) fix the two transverse parities of \(x\). The central estimate is
+\[
+  \boxed{\displaystyle P_\pi(S)\ \le\
+   \prod_{x\in S}P_\pi(C_\pi(x))^{1/(2L)^4}.}
+\]
+The root still counts every cell. Replacing its denominator by the
+size of a parity class would multiply the decay rate by four.
+The quarter is what site reflections alone can reach. We do not present
+it as the natural or optimal fraction. Section~\ref{sec:full} explains
+which classical reflections are expected to recover the full orientation
+and what is missing from the formalization.
+
+\topic{Place in the literature}
+We use Wilson's plaquette action \cite{wilson}. Reflection positivity
+of the associated lattice measure is classical. Osterwalder and Seiler
+\cite{os} proved it at nonnegative coupling for hyperplanes lying between
+lattice sites, which bisect the links they cross. Seiler's monograph
+\cite{seiler} gives a systematic account. Menotti and Pelissetto \cite{mp}
+extended the result to hyperplanes containing sites, for all observables.
+The passage from reflection positivity to chessboard estimates and Peierls
+arguments is due to Fröhlich and Lieb \cite{fl} and to Fröhlich, Israel,
+Lieb and Simon \cite{fils}. Their general theory covers reflections in
+planes through sites and in planes between sites.
+
+We therefore claim neither a new positivity principle nor a new chessboard
+method. The contribution is a complete finite-volume derivation, checked
+in Lean, of the estimate that site reflections alone provide, together
+with explicit constants that are uniform in \(L\). The factorization
+used for site planes needs no sign condition, so that part holds for
+every real \(\beta\). The restriction to a parity class, and the
+resulting divisors \(192n\) and \(384n\), record which reflections have
+been formalized. They are not a mathematical obstruction. At
+\(\beta\ge0\), where all the Peierls statements live, the classical
+link-bisecting reflections are expected to give the full-orientation
+estimate~\eqref{full} and the divisors \(48n\) and \(96n\).
+Section~\ref{sec:full} makes this precise and keeps \eqref{full} as a
+hypothesis because we have not formalized that step.
+
+Bałaban's work on propagators and gauge fixing
+\cite{b1,b2,b3,b4}, effective actions \cite{b5,b6,b7} and large fields
+\cite{b8,b9} motivates the blocking question. Our result isolates the finite-lattice
+probability estimate and its effect on one coarse observable.
+
+\topic{Guide to the results}
+The reflection inequality is \thm{gibbs_reflection_cs}. Theorems~\ref{chessboard_plane}
+and~\ref{card_parityClass} explain the fraction of the volume reached.
+Theorems~\ref{uniform_peierls_faces}, \ref{uniform_peierls} and~\ref{intensive_cubeShadow}
+give the consequences. Section~\ref{sec:full} separates the stronger conditional bounds.
+The continuum problem remains open.
+
+\sect{The Wilson law and the two defect tests}
+For side \(M\ge1\) set \(\T_M=(\Z/M\Z)^4\), using representatives
+\(0,\ldots,M-1\). Coordinates are numbered \(0,\ldots,3\) and \(e_i\)
+denotes a unit step. A positive link is a label \((x,i)\) even if some
+endpoints coincide. Give these \(4M^4\) labels independent Haar
+probabilities on \(G=\SU(n)\), \(n\ge1\), with product law \(\nu_M\).
+A link field \(U\) determines the gauge configuration by assigning
+the inverse to traversal in reverse. We use this identification throughout.
+
+Each of the six orientations \(\pi=(i,j)\), \(i<j\), has \(M^4\)
+plaquettes. For \(p=(x,\pi)\) put
+\[
+ U_p=U_i(x)U_j(x+e_i)U_i(x+e_j)^{-1}U_j(x)^{-1}.
+\]
+All additions are periodic. A plane here means all plaquettes of
+one orientation, with all four coordinates of the base free.
+Use the Frobenius norm and set
+\[
+ r(g)=\norm{g-I}_{\rm F},\qquad
+ \mathfrak{d}(g)=1-\frac{\re\tr g}{n}=\frac{r(g)^2}{2n},\qquad
+ W_M(U)=\sum_p \mathfrak{d}(U_p).
+\]
+The identity follows by expanding \((g-I)^*(g-I)\) under the trace.
+Unitary invariance gives \(r(g^{-1})=r(g)\), conjugation invariance and
+\(r(gh)\le r(g)+r(h)\). In particular \(0\le\mathfrak{d}\le2\).
+
+\result{gibbs_integral}{Normalized law}
+With bare parameter \(-\beta/n\) in the formal Wilson measure, the law
+\(\mu_{M,\beta}\) satisfies, for real \(\beta\),
+\[
+ \E_{\mu_{M,\beta}} F=
+ \frac{1}{Z_M}\int F(U)e^{-\beta W_M(U)}\,d\nu_M(U),
+ \qquad Z_M=\int e^{-\beta W_M}\,d\nu_M.
+\]
+\pf The formal Wilson action here sums the real traces, and the
+bare Boltzmann factor has a minus sign. Thus at parameter \(-\beta/n\),
+\[
+ \exp\!\left(\frac{\beta}{n}\sum_p\re\tr U_p\right)
+ = e^{6\beta M^4}\exp(-\beta W_M).
+\]
+The constant cancels between numerator and partition function.
+Transfer the product law along the link identification. The remaining
+weight lies between \(e^{-12|\beta|M^4}\) and
+\(e^{12|\beta|M^4}\), so \(0<Z_M<\infty\).\done
+
+We only need bounded Borel observables. The formal integral identity
+uses Lean's total integral convention. Positive \(\beta\) suppresses
+large defects.
+
+\topic{Boundary conventions}
+From now on the fine side is \(N=2L\), \(L\ge1\). Write
+\(\mu=\mu_{N,\beta}\), \(\nu=\nu_N\), \(Z=Z_N\).
+For a face set \(J\) and site set \(S\) put
+\[
+ D(J)=\{U:r(U_p)\ge\delta\text{ for every }p\in J\},
+ \quad P_\pi(S)=\mu(D(S\times\{\pi\})).
+\]
+In particular \(P_\pi(\varnothing)=1\). A coarse block \(y\in\T_L\)
+owns a face when its base is \(2y+s\), \(s\in\{0,1\}^4\). It belongs
+to \(\B_\delta(U)\) if some owned face has \(r(U_p)>\delta\).
+A face at equality satisfies the closed face event and does
+not by itself make its block bad. The distinction will give an inclusion on page~\pageref{uniform_peierls}.
+
+\sect{A reflection form for product measures}\label{sec:product}
+Let \(I\) be finite, \(\lambda\) a probability on a measurable space
+\(G\), and \(\nu=\lambda^I\) in this section. An involution \(r\) on
+\(I\) exchanges a set \(P\) with a disjoint set \(rP\) and fixes the
+complement \(C\). Choose measure-preserving \(j_e:G\to G\) with
+\(j_ej_{re}=\mathrm{id}\) and \(j_e=\mathrm{id}\) on fixed labels.
+Define
+\[
+ (\theta X)_e=j_e(X_{re}),\qquad
+ [F,H]=\int F(X)H(\theta X)\,d\nu(X).
+\]
+A plus observable depends only on \(P\cup C\). The form uses real
+observables. We assume they are bounded and measurable.
+
+\result{map_glue}{Gluing independent fields}
+For independent \(Z_0,A,B\) of law \(\nu\), the field
+\[
+ \Gamma(Z_0,A,B)_e=
+ \begin{cases}
+ (Z_0)_e&e\in C,\\
+ A_e&e\in P,\\
+ j_e(B_{re})&e\in rP
+ \end{cases}
+\]
+has law \(\nu\).
+\pf Each output uses a distinct input coordinate, and each transformed
+coordinate retains its marginal. Thus on a measurable rectangle the
+probability is the product of its marginal probabilities. Rectangles
+determine the finite product measure.\done
+
+The identity
+\(\theta\Gamma(Z_0,A,B)=\Gamma(Z_0,B,A)\) follows coordinate by
+coordinate. For plus \(F\) define
+\[
+ f(z,a)=F(\Gamma(z,a,a)),\qquad
+ \overline F(z)=\int f(z,a)\,d\nu(a).
+\]
+Here the bar denotes averaging over the open half. Gluing and Fubini give
+the useful identity
+\begin{equation}\label{gram}
+ [F,H]=\int \overline F(z)\,\overline H(z)\,d\nu(z)
+ \qquad(F,H\text{ plus}).
+\end{equation}
+Indeed, after fixing \(z\), the two factors depend separately on \(A\)
+and \(B\). Boundedness justifies all three integrals.
+
+\result{rp_nonneg}{Product reflection positivity}
+For plus \(F\), \([F,F]\ge0\).
+\pf Equation~\eqref{gram} integrates a square, including for signed \(F\).\done
+
+\result{rp_cs}{Reflection Cauchy--Schwarz}
+For plus \(F,H\),
+\[
+ [F,H]^2\le [F,F]\,[H,H].
+\]
+\pf Apply Cauchy--Schwarz in \(L^2(\nu)\) to the two averages
+in~\eqref{gram}. This also covers a vanishing diagonal term.\done
+
+The shared coordinates in \(C\) are essential. Using independent copies
+of them on the two sides would replace an average of products by a
+product of averages.
+
+\sect{Two site planes on a periodic lattice}
+Fix a direction \(k\) and \(0\le m<L\). On the cycle of length \(N=2L\)
+the reflection of a site and of a unit cell with lower endpoint \(t\)
+are respectively
+\[
+ s_m(t)=2m-t,\qquad c_m(t)=2m-1-t\pmod N.
+\]
+Write \(I_m=\{m,\ldots,m+L-1\}\). The site planes \(m,m+L\)
+are fixed. The map \(c_m\) interchanges \(I_m\) and its complement.
+Let \(s x\) apply \(s_m\) to \(x_k\) alone. Then
+\[
+ (\theta U)_i(x)=
+ \begin{cases}U_i(s x)&i\ne k,\\
+ U_k(s x-e_k)^{-1}&i=k.
+ \end{cases}
+\]
+Normal links with \(x_k\in I_m\) and tangential links with
+\(m<x_k<m+L\) form the open plus set. Tangential links on the two
+planes form the fixed set. These rules also apply when \(L=1\).
+
+\begin{center}
+\begin{tikzpicture}[x=1.26cm,y=.75cm,font=\small\sffamily]
+\fill[tint] (1,-.28) rectangle (5,.28);
+\draw[slate] (0,0)--(8,0);
+\draw[teal,line width=1.2pt] (1,0)--(5,0);
+\foreach \x in {0,...,8}{
+ \fill[navy] (\x,0) circle(1.7pt);
+ \pgfmathtruncatemacro{\lab}{mod(\x,8)}
+ \node[slate,below] at (\x,-.15) {\lab};}
+\foreach \x in {1,5}{
+ \draw[teal,thick] (\x,-.35)--(\x,.54);
+ \draw[teal,fill=white,thick] (\x,0) circle(3pt);}
+\draw[navy,<->] (3.5,.17) to[bend left=27] (6.5,.17);
+\node[teal,above] at (1,.45) {\(m\)};
+\node[teal,above] at (5,.82) {\(m+L\)};
+\end{tikzpicture}
+
+{\small\textbf{Figure 1.} For \(N=8\) and \(m=1\), the shaded half has four cells.
+Cell \(3\) maps to \(6\). The repeated zero marks the periodic seam.}
+\end{center}
+
+\result{sunHaar_inv}{Inversion}
+Inversion preserves normalized Haar measure on \(\SU(n)\).
+\pf Right translation of normalized left Haar measure is again normalized
+left Haar measure. Uniqueness gives right invariance. Inversion now
+gives normalized left Haar measure once more.\done
+
+Thus the link transformation satisfies all the product reflection
+hypotheses. For \(p=(x,\pi)\) write \(p^*\) for the face obtained by
+changing \(x_k\) to \(c_m(x_k)\) when \(k\in\pi\), and to \(s_m(x_k)\)
+otherwise. We retain the ordered orientation.
+
+\result{radius_hol_refl}{Reflected holonomy}
+For every field and every face,
+\(r((\theta U)_p)=r(U_{p^*})\).
+\pf When \(k\notin\pi\), the four links move to the reflected
+base with the same order. Otherwise let \(y\) be the base of \(p^*\)
+and \(g=U_k(y)\). Substituting the four links gives
+\[
+  (\theta U)_p=g^{-1}U_{p^*}^{-1}g.
+\]
+The reversed loop starts at \(y+e_k\). Moving its starting point back to
+\(y\) accounts for the conjugation, whether \(k=i\) or \(k=j\).
+Both operations preserve radius.\done
+
+\topic{Sharing the boundary}
+A closed plus face has \(x_k\in I_m\) for \(k\in\pi\) and
+\(m\le x_k\le m+L\) otherwise. Its links all lie in the closed plus
+set. Assign it weight \(w(p)=1\), except for faces contained in a
+fixed plane, which receive \(1/2\). All other faces receive zero.
+
+\result{plusW_add}{Complementary shares}
+For every face, \(w(p)+w(p^*)=1\).
+\pf Normal cells exchange halves. Tangential faces in either open
+half move to the other, while a fixed face contributes twice its
+half weight.\done
+
+\sect{Wilson reflection positivity}
+Let \(J^*=\{p^*:p\in J\}\) and form the half weight and marked observable
+\[
+ A_+(U)=\exp\!\left(-\beta\sum_p w(p)\mathfrak{d}(U_p)\right),
+ \qquad F_J(U)=\id_{D(J)}(U)A_+(U).
+\]
+They are measurable because holonomy is continuous and \(D(J)\)
+is closed. The weight is positive and at most \(e^{12|\beta|N^4}\).
+When all faces in \(J\) are closed plus, \(F_J\) is a plus observable.
+For a normal face this uses both endpoint layers of the cell, including
+the far endpoint \(m+L\).
+
+\result{density_factor}{Factorization for all real couplings}
+For every \(U\),
+\[
+ e^{-\beta W_N(U)}=A_+(U)A_+(\theta U).
+\]
+\pf By \thm{radius_hol_refl}, \(\mathfrak{d}((\theta U)_p)=\mathfrak{d}(U_{p^*})\).
+Reindex the second sum by the face involution. Its coefficient added
+to that of the first sum is \(w(p^*)+w(p)=1\).\done
+
+\result{gibbs_bad_refl}{Normalized pair}
+For arbitrary \(J,K\) and real \(\beta,\delta\),
+\[
+ \mu(D(J\cup K^*))=Z^{-1}[F_J,F_K].
+\]
+\pf Reflection of the radius test takes \(D(K)\) to \(D(K^*)\).
+The product of indicators is the indicator of their intersection,
+even when some fixed faces occur twice. The density factorization
+and \thm{gibbs_integral} give the formula.\done
+
+\result{wilson_reflection_positive}{Site-plane positivity}
+For closed plus \(J\) and every real \(\beta,\delta\),
+\[
+ 0\le\int F_J(U)F_J(\theta U)\,d\nu(U).
+\]
+\pf Apply \thm{rp_nonneg} to the weighted half-space event.\done
+
+\result{gibbs_reflection_cs}{Wilson reflection inequality}
+For closed plus \(J,K\) and every real \(\beta,\delta\),
+\[
+ \mu(D(J\cup K^*))^2
+ \le \mu(D(J\cup J^*))\,\mu(D(K\cup K^*)).
+\]
+\pf Use \thm{rp_cs} on \(F_J,F_K\), divide by \(Z^2\), and apply
+\thm{gibbs_bad_refl} three times.\done
+
+\topic{Scope of positivity}
+The diagonal event integrand is already nonnegative. The content needed
+for dissemination is the off-diagonal inequality, obtained from the
+positive form on signed product-space observables. Indeed, for any
+bounded measurable real plus function \(f\), factorization gives
+\[
+  \E_\mu[f(U)f(\theta U)]=Z^{-1}[f A_+,f A_+]\ge0 .
+\]
+This is a mathematical consequence of the product theorem. The named
+Wilson positivity declaration treats the unnormalized marked observable
+above. We construct no transfer matrix or Hilbert space of states.
+
+\sect{Dissemination on an even cycle}
+Let \(V\) be a finite set with involution \(\iota\). A pattern
+\(\sigma\) assigns an element of \(V\) to each cell of \(\Z/N\Z\).
+Define \(\sigma_m^+\) by retaining \(\sigma\) on \(I_m\) and setting
+its value at \(s\notin I_m\) to \(\iota\sigma(c_m(s))\).
+Define \(\sigma_m^-\) by retaining the complementary half and reflecting
+it onto \(I_m\). To disseminate one cell, set
+\[
+ (\D_t v)(s)=
+ \begin{cases}
+ v & s\equiv t\pmod2,\\
+ \iota v& s\not\equiv t\pmod2.
+ \end{cases}
+\]
+The following finite argument needs neither translation invariance nor
+strict positivity. In particular, it applies when a pattern is impossible.
+
+\result{chessboard}{Cycle chessboard estimate}
+Let \(\phi:V^N\to[0,\infty)\) satisfy
+\(\phi(\sigma)^2\le\phi(\sigma_m^+)\phi(\sigma_m^-)\)
+for every pattern and every \(0\le m<L\). Then
+\[
+ \phi(\sigma)\le\prod_{t=0}^{N-1}\phi(\D_t\sigma(t))^{1/N}.
+\]
+\pf Fix \(\varepsilon>0\). Regularize the individual factors by setting
+\[
+ b_t(v)=\phi(\D_t v)^{1/N}+\varepsilon,\qquad
+ w(\tau)=\prod_t b_t(\tau(t)).
+\]
+Since \(c_m\) reverses parity, \(\D_t(\iota v)=\D_{c_m(t)}v\).
+Thus the product for each reflected pattern is the square of the
+product on its retained half, and
+\[
+ w(\tau_m^+)w(\tau_m^-)=w(\tau)^2.
+\]
+Given any starting pattern, the pattern space is nonempty and finite.
+Let \(R\) be the maximum of \(\phi/w\). If \(R=0\) the claim follows
+immediately. Otherwise every maximizer has both of its reflections
+among the maximizers. Indeed, the product of their ratios is at least
+\(R^2\), and each ratio is at most \(R\).
+
+Choose a maximizer with value \(v\) at zero. For \(m=1,\ldots,L-1\)
+successively retain the minus half at \(m\). Positions \(0,\ldots,m-1\)
+are preserved and position \(m\) receives the involute of position
+\(m-1\). This builds the alternating run on \(0,\ldots,L-1\). Retain
+the plus half at zero to obtain \(D=\D_0v\), still a maximizer. This
+last operation alone suffices when \(L=1\).
+
+Now \(\D_t D(t)=D\) for every \(t\), hence
+\[
+ R=\frac{\phi(D)}{(\phi(D)^{1/N}+\varepsilon)^N}\le1.
+\]
+Consequently \(\phi(\sigma)\le w(\sigma)\). Let \(\varepsilon\) decrease
+to zero in the finite product. No event probability was divided out.\done
+
+\sect{Plaquettes in cells and on their boundaries}
+Fix \(\pi\) and \(k\). Write \(c=1\) if \(k\in\pi\), and \(c=0\)
+otherwise. Let \(x[k:t]\) replace coordinate \(k\) by \(t\), and write
+\(\widehat x=x[k:0]\). A cell carries a pair \((A_t,B_t)\) of sets of
+projected sites. Define its pattern's realization by
+\[
+ x\in R_c(\sigma)\quad\Longleftrightarrow\quad
+ \widehat x\in A_{x_k}\ \text{ or }\
+ (c=0\ \text{and}\ \widehat x\in B_{x_k-1}).
+\]
+Indices are cyclic. For \(c=1\) only the first entry matters, and
+\(\iota\) is the identity. For \(c=0\) the entries mark the bottom
+and top of a cell, and \(\iota\) interchanges them.
+
+\result{pattern_cs}{Reflection of a pattern}
+For real \(\beta,\delta\), the functional
+\(\phi(\sigma)=P_\pi(R_c(\sigma))\) satisfies the hypothesis of
+\thm{chessboard}.
+\pf Let \(A\) and \(B\) denote the face families contributed by plus
+and minus cells. Top endpoints of plus cells still lie in the closed
+plus half. In the transverse case
+\[
+ s_m(t)=c_m(t)+1,\qquad s_m(t+1)=c_m(t).
+\]
+Thus a reflected bottom becomes a top and conversely. In the axial
+case the base simply goes to \(c_m(t)\). It follows that \(A,B^*\)
+are closed plus and the two reflected families are \(A\cup A^*\) and
+\(B\cup B^*\). Apply \thm{gibbs_reflection_cs} to \(A,B^*\).
+Coincident marks at a common endpoint impose one event.\done
+
+\topic{A single layer}
+Encode \(S\) by the pattern \(\sigma_S(t)=(\{\widehat x:x\in S,\ x_k=t\},
+\varnothing)\), so \(R_c(\sigma_S)=S\). Define
+\[
+ S_{k,t}^{c}=\{x:x[k:t]\in S,\quad c=1\text{ or }x_k\equiv t\pmod2\}.
+\]
+
+\result{realize_diss}{Realized copies}
+For either choice of \(c\),
+\(R_c(\D_t\sigma_S(t))=S_{k,t}^{c}\).
+\pf In the axial case every cell receives the first entry. In the
+transverse case equal-parity cells receive a bottom mark, while the
+opposite-parity cells receive a top mark. The latter mark lies at the
+bottom of the next cell, which has the original parity. Both mechanisms
+therefore select the same layers, including across the seam.\done
+
+\result{chess_dir}{One direction}
+For all \(S\) and real \(\beta,\delta\),
+\[
+ P_\pi(S)\le \prod_{t=0}^{N-1}P_\pi(S_{k,t}^{c})^{1/N}.
+\]
+\pf Use \thm{chessboard} with the functional of \thm{pattern_cs}
+and the pattern \(\sigma_S\). Substitute \thm{realize_diss}.\done
+
+\sect{The parity chessboard estimate}
+For \(x\in\T_N\) define the parity class
+\[
+ C_\pi(x)=\{y\in\T_N:y_k\equiv x_k\pmod2\text{ for every }k\notin\pi\}.
+\]
+The parity conditions apply only to the transverse coordinates.
+
+\result{chessboard_plane}{Four directions}
+For every \(L,n\ge1\), every real \(\beta,\delta\), each orientation
+\(\pi\) and any set of bases \(S\subseteq\T_N\),
+\begin{equation}\label{parity}
+ P_\pi(S)\le\prod_{x\in S}P_\pi(C_\pi(x))^{1/N^4}.
+\end{equation}
+\pf Apply \thm{chess_dir} successively for \(k=0,1,2,3\) to every
+factor, always with \(c=\id_{\{k\in\pi\}}\). Taking a positive root
+preserves the inequality for nonnegative numbers. The final factors
+are indexed by \(t=(t_0,t_1,t_2,t_3)\). To test membership of \(y\)
+in the corresponding iterated spread, replace its coordinates in
+reverse order by \(t_3,t_2,t_1,t_0\). The original membership test
+is exactly \(t\in S\). Each transverse step also requires
+\(y_k\equiv t_k\pmod2\), unaffected by changes in other coordinates.
+Thus the leaf is \(C_\pi(t)\) for \(t\in S\) and empty otherwise.
+Empty leaves contribute one, and four successive roots give \(1/N^4\).\done
+
+\result{card_parityClass}{Class size}
+Every \(C_\pi(x)\) has \(4L^4\) bases.
+\pf Each of the two axial coordinates has \(2L\) choices. A transverse
+coordinate of parity \(r\) has the \(L\) values \(2u+r\), \(0\le u<L\).
+Multiplication gives \((2L)^2L^2=4L^4\).\done
+
+\begin{center}
+\begin{tikzpicture}[x=5.8mm,y=5.8mm,font=\small\sffamily]
+\foreach \offset/\name in {0/Axial coordinates,10/Transverse coordinates}{
+ \begin{scope}[xshift=\offset*5.8mm]
+ \draw[slate!28] (-.5,-.5) grid[step=1] (5.5,5.5);
+ \foreach \a in {0,...,5} \foreach \b in {0,...,5}
+   \fill[slate!38] (\a,\b) circle(1.25pt);
+ \node[navy] at (2.5,-1.15) {\name};
+ \end{scope}}
+\foreach \a in {0,...,5} \foreach \b in {0,...,5}
+ \fill[teal] (\a,\b) circle(2.65pt);
+\foreach \a in {1,3,5} \foreach \b in {0,2,4}
+ \fill[teal] (10+\a,\b) circle(2.65pt);
+\draw[navy,thick] (1,2) circle(4.6pt) (11,2) circle(4.6pt);
+\node[navy] at (7.5,2.5) {\Large\(\times\)};
+\end{tikzpicture}
+
+{\small\textbf{Figure 2.} For \(L=3\) the circled seed spreads to
+\(36\times9=324\) bases out of \(6^4=1296\). The two panels show
+projections whose Cartesian product is the class.}
+\end{center}
+For \(S=C_\pi(x)\), \eqref{parity} gives \(p\le p^{1/4}\) with
+\(p=P_\pi(S)\). This loss explains why the probability of the entire
+class must be bounded by a separate argument.
+
+\topic{The smallest torus}
+With \(L=1\) every site reflection fixes the two transverse layers
+individually, while it interchanges the two axial cells along its normal
+direction. A singleton spreads to four bases out of sixteen, and its
+factor is the sixteenth root of the corresponding four-face probability.
+The fixed tangential links cause no exception in the gluing proof.
+
+\sect{Paying for the partition function}
+Assume \(\delta>0\), \(\beta\ge0\). For \(\rho>0\) let \(a_n(\rho)\)
+be the Haar probability of \(r(g)<\rho\) and define
+\[
+ q_n(\rho)=\left\lfloor\frac{2n}{\rho}\right\rfloor+1,\qquad
+ h_n(\rho)=2n^2\log(2q_n(\rho)+1).
+\]
+The function \(h_n\) is nonincreasing by the floor formula.
+
+\result{haar_entropy}{Haar ball estimate}
+For every \(\rho>0\), \(-\log a_n(\rho)\le h_n(\rho)\).
+\pf Put \(q=q_n(\rho)\). Every real and imaginary component of an
+entry of a unitary matrix lies in \([-1,1]\). Label a component \(u\)
+by \(\lfloor q(u+1)\rfloor\), allowing all \(2q+1\) labels including
+the right endpoint. Two matrices with the same labels differ by at
+most \(2/q\) per complex entry, hence by at most \(2n/q<\rho\)
+in Frobenius norm. Each occupied cell lies in a left translate of
+the open ball about the identity, by choosing any matrix in the cell
+as center. The covering has at most \((2q+1)^{2n^2}\) members.
+Subadditivity gives \(1\le(2q+1)^{2n^2}a_n(\rho)\), proving both
+positivity and the bound.\done
+
+\topic{A comparison at fixed volume}
+For this calculation allow any side \(M\ge1\). There are \(E_M=4M^4\)
+positive links and \(F_M=6M^4\) plaquettes. For \(m\ge1\) set
+\[
+ \rho_m(M)=\sqrt{\frac{m\delta^2}{32(F_M+1)}},\qquad
+ T_m(M)=\frac{8n E_M}{m\delta^2}\,h_n(\rho_m(M)).
+\]
+
+\result{peierls_faces}{Specified plaquettes}
+For \(J\) of size \(m\ge1\), if \(\beta\ge T_m(M)\), then
+\[
+ \mu_{M,\beta}(D(J))\le \exp\!\left(-\frac{\beta\delta^2 m}{8n}\right).
+\]
+\pf On \(D(J)\), \(W_M\ge m\delta^2/(2n)\). If instead every link
+has radius below \(\rho=\rho_m(M)\), each four-link product has
+radius at most \(4\rho\). Then \(W_M\le8F_M\rho^2/n\le m\delta^2/(4n)\).
+Product Haar probability of this comparison set is \(a_n(\rho)^{E_M}\).
+Consequently
+\[
+ Z_M\ge\exp\!\left(-E_Mh_n(\rho)-\frac{\beta m\delta^2}{4n}\right).
+\]
+Bound the unnormalized numerator by \(\exp(-\beta m\delta^2/(2n))\)
+and use \(E_Mh_n(\rho)\le\beta m\delta^2/(8n)\) in the quotient.\done
+
+For fixed \(m\) the prefactor in \(T_m(M)\) grows with \(M^4\) and
+the ball shrinks. The parity class changes both terms simultaneously.
+
+\sect{Uniform decay for specified faces}
+Return to \(N=2L\). Keep \(\delta>0,\ \beta\ge0\) and put
+\[
+ m_*=4L^4,\qquad
+ T_{\rm f}=\frac{128n}{\delta^2}\,h_n(\delta/\sqrt{776}).
+\]
+
+\result{threshold_parity_le}{Uniform threshold}
+For all \(L\ge1\), \(T_{m_*}(N)\le T_{\rm f}\).
+\pf The ratio \(E_N/m_*=16\) is constant. For the radius,
+\[
+ \frac{\rho_{m_*}(N)^2}{\delta^2}
+ =\frac{4L^4}{32(96L^4+1)}
+ =\frac1{768+8/L^4}\ \ge\ \frac1{776}.
+\]
+Apply monotonicity of \(h_n\) and substitute in the formula for
+\(T_{m_*}(N)\). The smallest torus gives equality in the radius bound.\done
+
+\result{uniform_peierls_plane}{One orientation}
+Assume \(\beta\ge T_{m_*}(N)\).
+For every orientation and every \(S\subseteq\T_N\),
+\[
+ P_\pi(S)\le \exp\!\left(-\frac{\beta\delta^2|S|}{32n}\right).
+\]
+\pf The map from bases to faces at fixed orientation is injective.
+Each class is nonempty and has size \(m_*\), so \thm{peierls_faces}
+bounds each factor before taking roots. In \eqref{parity}, each
+specified base therefore contributes at most
+\[
+ \left(\exp\!\left[-\frac{\beta\delta^2m_*}{8n}\right]\right)^{1/N^4}
+ =\exp\!\left[-\frac{\beta\delta^2}{32n}\right].
+\]
+Multiply over \(S\). The empty product is one.\done
+
+\result{uniform_peierls_faces}{Arbitrary orientations}
+Assume \(\beta\ge T_{\rm f}\). For every face set \(J\),
+\begin{equation}\label{facebound}
+ \mu(D(J))\le\exp\!\left(-\frac{\beta\delta^2|J|}{192n}\right).
+\end{equation}
+\pf Partition \(J\) by its six orientations. A largest part has a base
+set \(S\) of size at least \(|J|/6\). The event for \(J\) implies
+the event for that part. Apply Theorems~\ref{threshold_parity_le}
+and~\ref{uniform_peierls_plane} and use \(\beta\ge0\) to replace
+\(|S|\) by its lower bound.\done
+
+\topic{Two separate losses}
+The factor four comes from the ratio \(N^4/m_*\). The factor six
+comes from keeping a single orientation. Multiplying the six probability
+bounds together would require additional control of the joint event.
+The inclusion argument makes no independence assumption.
+
+\sect{Bad blocks and their mean density}
+A good block has all its owned faces at radius at most \(\delta\).
+The ownership rule includes a face even when some links cross the
+boundary of its block. For \(\delta>0\) set
+\begin{equation}\label{threshold}
+ T_{\rm b}=\max\left\{
+ \frac{128n}{\delta^2}h_n(\delta/\sqrt{776}),
+ \frac{384n\log 96}{\delta^2}\right\}.
+\end{equation}
+This is the quantity called \texttt{parityThreshold} in Lean.
+Both terms are finite and independent of \(L\). The hypotheses below
+are therefore simultaneously satisfiable for every \(n\ge1\)
+and \(\delta>0\).
+
+\result{card_selections}{Witness count}
+For \(B\subseteq\T_L\) there are \(96^{|B|}\) ways to choose one owned
+face at each \(y\in B\).
+\pf There are \(2^4\) offsets of the base and six orientations. Choosing
+one of their \(96\) pairs separately at each \(y\) gives the count.
+Every selection \(f\) yields a face set \(J_f\) of cardinality
+\(|B|\), since the base has a unique owner.\done
+
+\result{uniform_peierls}{Specified bad blocks}
+If \(\delta>0\), \(\beta\ge0\) and \(\beta\ge T_{\rm b}\), then
+for every \(B\subseteq\T_L\),
+\begin{equation}\label{blockbound}
+ \mu\{B\subseteq\B_\delta\}\le
+ \exp\!\left(-\frac{\beta\delta^2|B|}{384n}\right).
+\end{equation}
+\pf A strict witness \(r(U_p)>\delta\) is also a witness to the closed
+test \(r(U_p)\ge\delta\). Hence
+\(\{B\subseteq\B_\delta\}\subseteq\bigcup_f D(J_f)\).
+The union bound and \eqref{facebound} give, with \(b=|B|\),
+\[
+ 96^b e^{-\beta\delta^2 b/(192n)}
+ =\exp\!\left[b\left(\log96-\frac{\beta\delta^2}{192n}\right)\right]
+ \le e^{-\beta\delta^2 b/(384n)}.
+\]
+The last step uses the second term of \eqref{threshold}. For the empty
+family there is one empty selection, giving equality.\done
+
+\result{expected_blocks_le_uniform}{Expected count}
+Under the same assumptions,
+\[
+ \E_\mu|\B_\delta|\le L^4 e^{-\beta\delta^2/(384n)}.
+\]
+\pf Write the count as the sum of the \(L^4\) singleton indicators,
+integrate, and use \eqref{blockbound} on each singleton.\done
+
+This bounds the expected fraction of bad blocks. A claim that there
+are no bad blocks anywhere with high probability would face the
+additional volume factor in the expected count.
+
+\sect{One blocking step and the cube observables}
+The coarse field \(V=\mathsf B U\) and its law \(\eta\) are
+\[
+ V_i(y)=U_i(2y)U_i(2y+e_i),\qquad \eta=\mathsf B_*\mu .
+\]
+We will evaluate coarse observables under this actual pushforward.
+
+\result{coarse_face_of_good}{Coarse radius}
+If \(y\notin\B_\delta(U)\), every coarse plaquette based at \(y\)
+has radius at most \(4\delta\).
+\pf Its boundary runs around four fine squares in the \(i,j\) plane.
+At each fine site in a block let \(g(x)\) be transport from the even
+corner along increasing axes. Change links to
+\(g(x)U_i(x)g(x+e_i)^{-1}\). Radii are unchanged by conjugation and
+all even corners have \(g=I\). In the \(2\times2\) square the two
+initial links from the root and the \(j\)-link after the initial
+\(i\)-link become identities. Denote the transformed fine holonomies by
+\(P_{ab}\) at offset \(ae_i+be_j\). With these three identities,
+cancelling the four interior links gives
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=1cm,font=\small]
+\draw[slate] (0,0) rectangle (2,2) (0,1)--(2,1) (1,0)--(1,2);
+\draw[teal,line width=1.7pt] (0,1)--(0,0)--(1,0)--(1,1);
+\foreach \x in {0,1,2} \foreach \y in {0,1,2}
+ \fill[navy] (\x,\y) circle(1.4pt);
+\foreach \x in {0,1} \foreach \y in {0,1}
+ \node at (\x+.5,\y+.5) {\(P_{\x\y}\)};
+\node[right,font=\normalsize] at (2.65,1.35) {\(V_p=P_{10}P_{11}P_{00}P_{01}.\)};
+\node[right,teal,font=\sffamily\small] at (2.65,.67) {Thick edges carry the identity.};
+\end{tikzpicture}
+\end{center}
+All four bases are owned by \(y\). Apply subadditivity of the radius in
+this order. The cancellation is a word identity even at a periodic seam.\done
+
+\topic{Four equators}
+Index a coarse three-cube \(Q\) by its base \(y\) and its omitted axis.
+In its three increasing axes number the vertices \(4X+2Y+Z\), where
+\(X,Y,Z\) are bits. A list of vertices denotes the ordered path product,
+using inverses on backward edges. Write \(F_Q\) for the sum of the six
+face defects and \(H_Q\) for the sum of \(\mathfrak{d}\) on the four closed paths
+\[
+ 0467310,\qquad 0267510,\qquad 0457320,\qquad 4623154.
+\]
+Let \(H=\sum_Q H_Q\), \(W=W_L\). The cube shadow considered here is
+the signed excess \(H-8W\). By \thm{sum_cubeFaceCost_eq} it equals
+\(\sum_Q(H_Q-2F_Q)\). For \(n\ge2\) the appendix bounds each summand above by a
+multiple of \(F_Q^{3/2}\), so the shadow measures how far the cost of the
+longer equatorial loops exceeds what the plaquette cost already
+accounts for at second order. That comparison of loop costs across one
+change of scale is our reason for studying it. We make no claim about
+its role in a complete blocking scheme. A cube is affected by \(B\subseteq\T_L\)
+if its base or one of its three forward neighbors in the cube axes
+belongs to \(B\). These four sites account for all face bases.
+
+\result{sum_cubeFaceCost_eq}{Face incidence}
+For every field, \(\sum_Q F_Q=4W\).
+\pf For a fixed face orientation there are two choices of third axis.
+For each choice the two face slots differ by a shift of the base. Both
+sum to the same cost by periodicity. Slots count with multiplicity,
+including at \(L=1\).\done
+
+\result{badCubes_card_le}{Affected cubes}
+At most \(16|B|\) cubes are affected by \(B\).
+\pf For each block and each of four omitted axes the possible cube
+bases are the block itself and its three backward neighbors. Take their
+union. Coincidences can only lower the count.\done
+
+\sect{The local bound and its sum}
+Assume \(n\ge2\) and \(\delta\ge0\). Define the rank constants
+\[
+ b_n=\frac{n^2-3n+3}{n(n-1)},\qquad
+ C_n=\begin{cases}
+ 2& n\text{ even},\\
+ 1+\cos(\pi/n)& n\text{ odd}.
+ \end{cases}
+\]
+Here \(b_n\) is \texttt{Sun.beta} in Lean and is unrelated to the
+coupling parameter \(\beta\).
+
+\topic{From six paths to a hexagon}
+In the notation of the preceding section take
+\[
+ (a,b,c,d,e,f)=(0137,0237,0267,0467,0457,0157).
+\]
+Consecutive paths differ by swapping two adjacent steps. Each of the
+six costs \(\mathfrak{d}(uv^{-1})\) for consecutive pairs, including \((f,a)\),
+therefore equals one face defect. Opposite pairs give the first three
+equators up to order and reversal. The product
+\(ab^{-1}cd^{-1}ef^{-1}\) gives the fourth up to conjugation and
+inversion, by cancelling the common terminal or initial edges.
+The appendix proves the resulting matrix inequalities for arbitrary
+six special unitary matrices.
+
+\result{good_coarseCube_shadow_le}{Unaffected cube}
+For \(V=\mathsf B U\) and a cube unaffected by \(\B_\delta(U)\),
+\[
+ H_Q-2F_Q\le \frac83\sqrt{b_n}\,\delta F_Q.
+\]
+\pf Each of the six faces costs at most \((4\delta)^2/(2n)\) by
+\thm{coarse_face_of_good}. Insert \(F_Q\le48\delta^2/n\) in
+the square root of the cubic estimate in \thm{special_bounds},
+\[
+ H_Q-2F_Q\le \frac{2\sqrt{nb_n}}{3\sqrt3}\,F_Q\sqrt{F_Q}.
+\]
+The common factor \(\sqrt n\) cancels.\done
+
+\result{cubeShadow_le_ceiling}{All fields}
+For any coarse field and cube, \(H_Q-2F_Q\le C_n\).
+\pf Apply the constant bound of \thm{special_bounds} in even rank
+and \thm{odd_gap} in odd rank to the six paths.\done
+
+\result{blockMap_cubeShadow_pointwise}{One-step comparison}
+Put \(\lambda_n(\delta)=\frac{32}{3}\sqrt{b_n}\,\delta\). For all \(U\),
+\[
+ H(\mathsf B U)-8W(\mathsf B U)
+ \le\lambda_n(\delta)W(\mathsf B U)+16C_n|\B_\delta(U)|.
+\]
+\pf On each affected cube add \(C_n\) to the nonnegative local
+linear term. This bounds the excess by \thm{cubeShadow_le_ceiling}.
+Sum over all cubes using Theorems~\ref{sum_cubeFaceCost_eq}
+and~\ref{badCubes_card_le}. The factors \(8\) and \(32/3\) are
+respectively \(4\cdot2\) and \(4\cdot8/3\).\done
+
+\sect{The intensive cube shadow}
+The deterministic comparison separates the local cost of smooth
+plaquettes from the number of blocks where the test failed. The first
+integration step uses no invariance of the input law.
+
+\result{effectiveMeasure_cubeShadow_of_count}{A mean-count criterion}
+Let \(n\ge2\), \(\delta\ge0\), and \(\xi\) be any probability law on
+fine configurations with \(\E_\xi|\B_\delta|\le K\). For
+\(\xi'=\mathsf B_*\xi\),
+\[
+ \E_{\xi'}(H-8W)\le\lambda_n(\delta)\E_{\xi'}W+16C_nK.
+\]
+\pf The block map and the two costs are continuous in positive-link
+coordinates on compact spaces. The count is a finite sum of measurable
+indicators. Integrate \thm{blockMap_cubeShadow_pointwise}, move the
+coarse integrals to the pushforward, and use \(C_n\ge0\).\done
+
+\result{intensive_cubeShadow}{Intensive estimate for the Wilson input}
+Let \(L\ge1\), \(n\ge2\), \(\delta>0\), \(\beta\ge0\) and
+\(\beta\ge T_{\rm b}\) from \eqref{threshold}. For
+\(\eta=\mathsf B_*\mu_{2L,\beta}\),
+\begin{equation}\label{maincube}
+ \boxed{\displaystyle
+ \frac{\E_\eta(H-8W)}{L^4}
+ \ \le\ \frac{32}{3}\sqrt{b_n}\,\delta\,
+ \frac{\E_\eta W}{L^4}+16C_n e^{-\beta\delta^2/(384n)}.}
+\end{equation}
+\pf Use \thm{expected_blocks_le_uniform} in the mean-count criterion
+and divide by \(L^4>0\). The volume factor disappears exactly.\done
+
+This is a one-sided estimate of a signed expectation. It gives no
+absolute-value estimate for the excess. For comparison,
+\(H_Q\le(8/3)F_Q\) from \thm{special_bounds} gives
+\(H-8W\le(8/3)W\) without any field test. The coefficient of \(W\)
+in \eqref{maincube} is smaller precisely when
+\(\delta<1/(4\sqrt{b_n})\). The additive term must still be paid.
+
+\topic{A numerical scale in rank three}
+Take \(n=3,\ \delta=1/12\). Then \(b_3=1/2,\ C_3=3/2\), and
+\eqref{maincube} becomes
+\[
+ \frac{\E_\eta(H-8W)}{L^4}
+ \le \frac{4\sqrt2}{9}\frac{\E_\eta W}{L^4}+24e^{-\beta/165888}.
+\]
+The mesh \(q_3(\delta/\sqrt{776})\) is \(2006\). Thus the first
+term in \eqref{threshold} is \(995328\log4013\), between
+\(8\,258\,529\) and \(8\,258\,530\). The second is
+\(165888\log96\), between \(757\,170\) and \(757\,171\).
+These large sufficient thresholds reflect the use of an ambient
+matrix grid and a uniform bound on the partition function.
+
+To check the first mesh without rounding, square the inequalities
+\(2005\le72\sqrt{776}<2006\). The integer endpoints for the two
+logarithms follow from the rational series bound in Section~\ref{sec:scope}. No
+optimization of \(\delta\) is implicit in this example.
+
+\sect{What full dissemination would change}\label{sec:full}
+The following hypothesis at side \(N=2L\) is called
+\texttt{SinglePlaneChessboard}. For every orientation and every \(S\),
+suppose
+\begin{equation}\tag{Full}\label{full}
+ P_\pi(S)\le P_\pi(\T_N)^{|S|/N^4}.
+\end{equation}
+We use the empty-event convention \(p^0=1\).
+
+\topic{Status of the hypothesis}
+We do not regard \eqref{full} as a new conjecture. Site reflections
+preserve both transverse parities, so the preceding construction cannot
+propagate to the missing layers at any coupling. In a transverse
+direction \(k\notin\pi\) the mirror \(t\mapsto 2m+1-t\), which bisects
+the links between the layers \(m\) and \(m+1\), exchanges parity and
+carries the layer of a face to another layer. For \(\beta\ge0\)
+reflection positivity for such mirrors is classical for gauge-invariant
+observables \cite{os,seiler}, and the events \(D(J)\) are gauge
+invariant. Together with the site reflections of this paper in the two
+axial directions, the standard chessboard argument \cite{fl,fils} is
+then expected to give \eqref{full} for every \(\beta\ge0\). This is
+exactly the regime of the Peierls theorems. In that sense the divisors
+\(192n\) and \(384n\) of the unconditional statements, in place of
+\(48n\) and \(96n\), are an artifact of the reflections formalized so
+far. They do not indicate an obstruction.
+
+What is missing is the following. A link mirror does not fit the product
+framework of Section~\ref{sec:product}. A link crossing the mirror is a fixed
+label on which the reflection acts by inversion, and the Boltzmann weight
+no longer factors as \(A_+(U)A_+(\theta U)\). The classical proof instead
+expands the plaquette terms crossing the mirror, which is where the sign
+condition \(\beta\ge0\) and gauge invariance enter. We have not written
+out that argument in the present conventions, in particular on the
+smallest torus \(L=1\), where every link in the direction of the mirror
+crosses one of its two planes. Nor have we formalized it in Lean.
+For this reason \eqref{full} remains open in the formalization and
+appears below only as a hypothesis. Theorems~\ref{uniform_peierls_faces_of_chessboard}
+through~\ref{intensive_cubeShadow_of_chessboard} are conditional, and we
+do not claim their conclusions. Even granting \eqref{full}, the parity
+estimate~\eqref{parity} keeps one feature of its own. It holds for every
+real \(\beta\), whereas the link argument is restricted to \(\beta\ge0\).
+
+For the next three statements assume \eqref{full}, \(\delta>0\),
+\(\beta\ge0\), and define
+\[
+ T'_{\rm f}=\frac{32n}{\delta^2}h_n(\delta/\sqrt{224}),\qquad
+ T'_{\rm b}=\max\{T'_{\rm f},96n\log(96)/\delta^2\}.
+\]
+
+\result{uniform_peierls_faces_of_chessboard}{Conditional face estimate}
+If \(\beta\ge T'_{\rm f}\), then
+\(\mu(D(J))\le e^{-\beta\delta^2 |J|/(48n)}\) for every \(J\).
+\pf Use \(m=N^4\) in \thm{peierls_faces}. Now \(E_N/m=4\) and
+\(\rho_m(N)^2/\delta^2=1/(192+32/N^4)\ge1/224\).
+Apply \eqref{full} to a largest orientation in \(J\). Its size is at
+least \(|J|/6\).\done
+
+\result{uniform_peierls_of_chessboard}{Conditional block estimate}
+If \(\beta\ge T'_{\rm b}\), then
+\(\mu\{B\subseteq\B_\delta\}\le e^{-\beta\delta^2|B|/(96n)}\).
+\pf Sum the preceding bound over \(96^{|B|}\) choices and use
+\(\log96\le\beta\delta^2/(96n)\).\done
+
+\result{intensive_cubeShadow_of_chessboard}{Conditional cube estimate}
+For \(n\ge2,\ \beta\ge T'_{\rm b}\), the right side of \eqref{maincube}
+can be replaced by
+\(\lambda_n(\delta)\E_\eta W/L^4+16C_n e^{-\beta\delta^2/(96n)}\).
+\pf Sum the conditional singleton estimates and apply
+\thm{effectiveMeasure_cubeShadow_of_count} before dividing by \(L^4\).\done
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dissemination & Faces reached & Entropy radius & Face divisor & Block divisor\\
+\midrule
+Site planes & \(4L^4\) & \(\delta/\sqrt{776}\) & \(192n\) & \(384n\)\\
+Full, conditional & \(16L^4\) & \(\delta/\sqrt{224}\) & \(48n\) & \(96n\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The divisors in the decay exponents differ by four. The thresholds
+also change the argument of \(h_n\), so their ratio need not be four.
+For the rank-three example the conditional maximum lies between
+\(1\,910\,152\) and \(1\,910\,153\), with mesh \(1078\). Indeed, its two entries are
+\(248832\log2157\) and \(41472\log96\). The conditional floor is not
+sharp. Since \(N\ge2\), the radius ratio \(1/(192+32/N^4)\) is at least
+\(1/194\), while the formal statement uses \(1/224\). The unconditional
+floor \(1/776\) is attained at \(L=1\). The table therefore understates
+the conditional gain in the threshold, though not in the divisors.
+
+\topic{Why event inclusion is insufficient}
+A full-orientation event lies inside each of its four parity events.
+Thus replacing a parity probability by the full probability on the
+right of \eqref{parity} would decrease that right side. Monotonicity
+alone cannot justify this strengthening. The interacting law supplies no independence
+hypothesis with which to combine the four events.
+
+\sect{Scope and verification}\label{sec:scope}
+\topic{A single change of scale}
+The input to every unconditional probability estimate is the bare
+Wilson law. The block event is evaluated on that fine sample. In
+\eqref{maincube} the output law occurs only through the definition
+of pushforward. A second application of the same proof at the next
+scale would require fresh information about that law, in particular
+its reflection form and the cost of normalizing a constrained event.
+No such effective action or iteration is supplied here.
+
+All statements are at finite volume. Uniformity in \(L\) means a
+common sufficient threshold for each of these finite probability
+spaces. We take no thermodynamic limit. The construction of a
+running coupling, decay estimates on the localized remainder at
+weak coupling, a continuum limit and reconstruction of a quantum
+field theory remain open in this work. In particular the Clay
+Yang--Mills existence and mass gap problem \cite{clay} remains open.
+
+\topic{Formal statements}
+The accompanying concordance pairs each numbered statement with
+one Lean declaration, its source line and the complete printed type.
+The formalization uses Lean 4.29.0-rc6 \cite{lean4} with Mathlib
+\cite{mathlib}. The individual
+axiom queries report propositional extensionality, classical choice
+and quotient soundness.
+
+A printed type does not determine its meaning until the project
+definitions it mentions are unfolded. The package therefore prints the
+definitional closure of the 40 types. Starting from the constants that
+occur in them, it unfolds every project definition, structure and
+instance, and repeats this until only constants of Lean core, Batteries
+and Mathlib remain. The closure consists of 299 project constants: 176
+definitions, 7 inductive types with their 7 constructors and one
+recursor, and the statements of 108 auxiliary theorems. It contains no
+axiom. It shows,
+for example, that \texttt{penalty} is \(\exp(-\beta\delta^2m/(8n))\),
+that \texttt{Sun.Hex.P} is \(4N_0N_1N_2\), and which four paths enter
+\texttt{cubeEqCost}.
+
+The 16 modules that declare the 40 statements import 103 further
+project modules. All 119 are included in the package, unchanged from the
+pinned revision. The replay script compiles them from these sources
+and then runs Lean's external checker \texttt{leanchecker} on every one
+of them. For this version the printed types, the definitional closure
+and the module inventory were reproduced against a compiled copy of the
+pinned modules, and the axiom readouts are those printed by Lean on the
+pinned build. A complete \texttt{leanchecker} replay of all 120 modules
+was started but not run to completion. The module inventory counts 3445
+declarations. Mathlib is taken from
+its pinned revision in compiled form and is not replayed. The checker
+certifies the proofs of the printed statements. Whether those statements
+say what the exposition says remains a matter for the reader, which the
+closure is meant to make decidable from the package alone.
+
+The probability bounds of
+Theorems~\ref{uniform_peierls_faces}, \ref{uniform_peierls}
+and~\ref{intensive_cubeShadow} carry no chessboard hypothesis.
+Theorems~\ref{uniform_peierls_faces_of_chessboard}
+through~\ref{intensive_cubeShadow_of_chessboard} explicitly carry
+\eqref{full}. Their inclusion records the cost of the missing reflections.
+
+\topic{Independent checks}
+The companion program checks link words and reflection support on
+fine sides \(2,4,6\), enumerates cell patterns including zero weights,
+and expands the real trace identities of the appendix as identities
+of words. Its cycle test uses traces of products of nonnegative
+matrices, with transposition as the content involution. If \(X,Y\)
+are the two ordered half products, the reflected values are
+\(\tr(XX^*)\) and \(\tr(Y^*Y)\), so ordinary matrix Cauchy--Schwarz
+applies. Raising the conclusion to power \(N\) removes all roots.
+
+For the numerical intervals we compute the mesh floor by integer
+square root and reduce a logarithm to \(k\log 2+\log u\) with
+\(1\le u<2\). For \(1\le v\le2\) put \(z=(v-1)/(v+1)\). Integrating
+the geometric series gives
+\[
+ 0\le \log v-2\sum_{j=0}^{s-1}\frac{z^{2j+1}}{2j+1}
+ \le\frac{2z^{2s+1}}{(2s+1)(1-z^2)} .
+\]
+Rational endpoints with \(s=16\) suffice for the intervals reported
+above. The finite computations test identities and constants. The
+general measure and probability arguments are provided by the proofs.
+
+\topic{Availability}
+The review package contains this source, the 119 Lean modules with their
+toolchain and dependency pins under the GNU Affero General Public
+License, the printed types, definitional closure and axiom readouts, the
+replay scripts, the exact verifier with its tests, and a SHA-256
+manifest of every file. Nothing outside the package except the pinned
+Lean toolchain and Mathlib is needed to repeat the checks. The package is
+public at
+\url{https://github.com/lluiseriksson/chessboard-4d-wilson-lean4}
+(release \texttt{v1.0.0}), and this paper is archived as AIRR record
+\texttt{ARR-2026-1WB4SZRASM92JBWR}.
+
+\appendix
+\sect{A fourth moment for special unitary chords}
+In the appendix \(a,\ldots,f\) denote unitary matrices of a common
+size \(n\). Use \(\ip XY=\re\tr(XY^*)\), \(\norm X^2=\ip XX\)
+and \(\mathcal C(X,Y)=n-\ip XY=\norm{X-Y}^2/2\) for unitaries.
+This cost is unnormalized. For a general matrix write
+\[
+ \operatorname{Flat}_k(X)\quad\Longleftrightarrow\quad
+ \norm{XX^*}\le k\norm X^2.
+\]
+Adjoints and unitary factors on either side preserve the condition by
+singular value invariance.
+
+\result{special_flat}{Special unitary chords}
+If \(n\ge2\) and \(a,b\in\SU(n)\), then
+\(\operatorname{Flat}_{\sqrt{b_n}}(a-b)\).
+\pf We first prove the centered polygon inequality for complex
+numbers \(x_i\) with \(\sum_i x_i=0\),
+\begin{equation}\label{polygon}
+ \sum_i |x_i|^4\le b_n\left(\sum_i|x_i|^2\right)^2 .
+\end{equation}
+For two numbers the magnitudes agree and \(b_2=1/2\). For \(n>2\)
+let \(d_i=|x_i|^2,\ S=\sum d_i,\ D=\sum d_i^2,\ q=S/(n-1)\) and
+\(X_{ij}=\re(x_i\overline{x_j})\). The symmetric Gram matrix has zero
+row sums, \(X_{ii}=d_i\), and \(X_{ij}^2\le d_i d_j\). Hence
+\[
+ A_{ij}=(n-2)^2d_i d_j+2(n-2)(d_i+d_j-q)X_{ij}
+           +(d_i+d_j-q)^2
+ \ \ge\ 0
+\]
+by comparison with the square having first term \((n-2)^2 X_{ij}^2\).
+Summing and retaining the diagonal gives
+\[
+ \begin{aligned}
+ n^2D-2nqS+nq^2
+ &=\sum_i(nd_i-q)^2\le\sum_{i,j}A_{ij}\\
+ &=(n-2)^2S^2+2nD+n^2q^2+2S^2-4nqS .
+ \end{aligned}
+\]
+Insert \(q=S/(n-1)\) and divide by \(n(n-2)\) to obtain
+\eqref{polygon}.
+
+Let \(v_i\) be the eigenvalues of \(ab^*\) in any order. The partial
+products \(p_0=1,\ p_i=p_{i-1}v_i\) lie on the unit circle, and
+\(p_n=1\) by the determinant condition. Thus
+\(x_i=p_i-p_{i-1}\) sum to zero and \(|x_i|=|v_i-1|\). By unitary
+diagonalization these are the singular values of \(ab^*-I=(a-b)b^*\).
+Inequality~\eqref{polygon} is exactly the squared flatness assertion.\done
+
+\topic{A product consequence}
+If \(X,Y\) satisfy the same condition with \(k\ge0\), then
+\begin{equation}\label{prod}
+ \norm{XY}^2=\ip{X^*X}{YY^*}\le k^2\norm X^2\norm Y^2
+\end{equation}
+by trace cyclicity and Cauchy--Schwarz. This is the only rank-dependent
+estimate used in the next argument.
+
+\sect{The hexagon remainder}
+Write \(h=(a,b,c,d,e,f)\), \(h'=(c,d,e,f,a,b)\). Let \(S_f\) sum
+\(\mathcal C\) over consecutive pairs cyclically, and set
+\[
+ \begin{aligned}
+ W_0&=ab^*cd^*ef^*,& z&=a-b+c-d+e-f,\\
+ R&=2(n-\re\tr W_0)-\norm z^2,&
+ S_h&=\mathcal C(a,d)+\mathcal C(b,e)+\mathcal C(c,f)+n-\re\tr W_0 .
+ \end{aligned}
+\]
+Define \(N_0^2=\mathcal C(a,b)+\mathcal C(d,e)\), \(N_1^2=\mathcal C(b,c)+\mathcal C(e,f)\),
+\(N_2^2=\mathcal C(c,d)+\mathcal C(f,a)\), taking nonnegative roots. Rotation preserves
+\(R\) and permutes these three numbers.
+
+\result{key}{Cubic remainder}
+If all six consecutive differences satisfy
+\(\operatorname{Flat}_k\), \(k\ge0\), then \(R\le4kN_0N_1N_2\).
+\pf Introduce the matrices
+\[
+ \begin{aligned}
+ u&=a-b,&t&=c-b,&w&=e-f,&\ell&=e-d,\\
+ v&=c-d,&m&=a-f,& A&=v+m,& B&=v-m.
+ \end{aligned}
+\]
+Put
+\[
+ \begin{aligned}
+ D&=ub^*t-we^*\ell,& E&=bu^*w+t\ell^*e,\\
+ S&=cd^*e-e+ba^*f-b,&
+ \Delta&=(\norm S^2-\norm B^2)/2.
+ \end{aligned}
+\]
+In \(\norm D^2+\norm E^2\) the mixed terms cancel since
+\(\ip{ub^*t}{we^*\ell}=\ip{bu^*w}{t\ell^*e}\) by trace cyclicity.
+By \eqref{prod} the four remaining terms sum to at most
+\(k^2(\norm u^2+\norm\ell^2)(\norm t^2+\norm w^2)=4k^2N_0^2N_1^2\).
+Also \(\norm A^2+\norm B^2=4N_2^2\). Thus for \(\norm T\le\norm B\),
+\begin{equation}\label{pair}
+ \ip DA+\ip ET\le 4kN_0N_1N_2 .
+\end{equation}
+
+For clarity the trace cancellations used to select \(T\) are
+\[
+ \ip DA=R+\Delta'+\Delta'',\qquad \ip ES=-\Delta'-\Delta'' .
+\]
+Primes mean the same expression on the rotated tuple. To verify them,
+expand the two squares in \(\Delta\), obtaining
+\[
+ \Delta=\re\tr W_0-\ip{cd^*e}b-\ip{ba^*f}e+\ip be+\ip vm.
+\]
+Substitute its two rotations, expand \(D=ab^*c-fe^*d-z\) and
+\(E=ba^*(e-f)-e+f+c-cd^*e-b+bd^*e\).
+Cancel adjacent inverse pairs and use
+\(\ip{xy^*z}r=\ip{zr^*x}y=\ip{rz^*y}x\) to collect the four-letter terms.
+
+If either rotated \(\Delta\) is nonpositive, work in that rotation
+and take \(T=S\) in \eqref{pair}. Otherwise use \(T=0\) in the original
+rotation, where \(\ip DA\ge R\). Both cases give the claim.\done
+
+\sect{Normalized cube bounds}
+Let \(F=S_f/n,\ H_0=S_h/n\). Form \(X=a+d,\ Y=b+e,\ Z=c+f\) and
+\(Q=\norm{X-Y}^2+\norm{Y-Z}^2+\norm{Z-X}^2\). Expanding the squared
+norms using \(\norm a^2=\cdots=\norm f^2=n\) yields
+\begin{equation}\label{quad}
+ 4S_f-2S_h=Q-R .
+\end{equation}
+
+\result{special_bounds}{Special unitary hexagon}
+For \(n\ge2\) and \(h\) in \(\SU(n)^6\),
+\[
+ \begin{aligned}
+ R/n&\le4\sqrt{nb_n}\prod_{i=0}^2(N_i/\sqrt n),\\
+ H_0-2F&\le\frac{2\sqrt{nb_n}}{3\sqrt3}\,F\sqrt F,
+ & H_0&\le\tfrac83F,\qquad H_0-2F\le2 .
+ \end{aligned}
+\]
+\pf The first inequality is Theorems~\ref{special_flat} and~\ref{key}
+after normalization. Since \(Q\ge0\), \eqref{quad} bounds \(H_0-2F\)
+by \(R/(2n)\). Apply the arithmetic-geometric mean inequality to
+the three squares \(N_i^2\) whose sum is \(S_f\).
+
+For the linear bound, cancel \(n-\re\tr W_0\) from \eqref{quad} and
+use \(Q+\norm z^2\ge0\) to get
+\(\mathcal C(a,d)+\mathcal C(b,e)+\mathcal C(c,f)\le2S_f\).
+Apply this same inequality to the tuple
+\[
+ (c,ab^*c,a,f,fe^*d,d).
+\]
+Its consecutive costs have the same sum by unitary invariance. Its
+opposite costs are \(\mathcal C(c,f),n-\re\tr W_0,\mathcal C(a,d)\).
+Repeat the substitution for both rotations of \(h\). The four inequalities
+together count each equator three times, proving \(3S_h\le8S_f\).
+Thus \(H_0-2F\le H_0/4\le2\), since each normalized cost is at most two.\done
+
+\result{odd_gap}{Odd rank}
+For \(n\ge2\) odd and \(h\) in \(\SU(n)^6\),
+\(H_0-2F\le1+\cos(\pi/n)\).
+\pf For any \(g\in\SU(n)\), the eigenvalues of \(-g\) have product
+\(-1\). Their absolute principal arguments sum to at least \(\pi\).
+Scale those arguments down proportionally to nonnegative \(x_i\)
+summing to \(\pi\), which can only increase the sum of cosines.
+If one exceeds \(\pi/2\), average it with any other. This cannot decrease
+the sum, since
+\[
+ \cos x+\cos y=2\cos((x+y)/2)\cos((x-y)/2)
+ \le2\cos((x+y)/2)
+\]
+for \(x+y\le\pi\). All angles now lie in \([0,\pi/2]\), so concavity
+gives \(-\re\tr g\le n\cos(\pi/n)\). Each of the four normalized
+equatorial costs is therefore at most \(1+\cos(\pi/n)\).
+Conclude using \(H_0-2F\le H_0/4\).\done
+
+\clearpage
+\markboth{References}{}
+\begin{thebibliography}{18}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}\raggedright
+\bibitem{wilson} K. G. Wilson.
+Confinement of quarks. \emph{Phys. Rev. D} \textbf{10} (1974),
+2445--2459. \doi{10.1103/PhysRevD.10.2445}.
+
+\bibitem{os} K. Osterwalder and E. Seiler.
+Gauge field theories on a lattice. \emph{Ann. Physics} \textbf{110}
+(1978), 440--471. \doi{10.1016/0003-4916(78)90039-8}.
+
+\bibitem{seiler} E. Seiler.
+\emph{Gauge Theories as a Problem of Constructive Quantum Field Theory
+and Statistical Mechanics}. Lecture Notes in Physics \textbf{159},
+Springer, 1982. \doi{10.1007/3-540-11559-5}.
+
+\bibitem{mp} P. Menotti and A. Pelissetto.
+General proof of Osterwalder--Schrader positivity for the Wilson action.
+\emph{Commun. Math. Phys.} \textbf{113} (1987), 369--373.
+\doi{10.1007/BF01221251}.
+
+\bibitem{fl} J. Fröhlich and E. H. Lieb.
+Phase transitions in anisotropic lattice spin systems.
+\emph{Commun. Math. Phys.} \textbf{60} (1978), 233--267.
+\doi{10.1007/BF01612891}.
+
+\bibitem{fils} J. Fröhlich, R. Israel, E. H. Lieb and B. Simon.
+Phase transitions and reflection positivity. I. General theory and long
+range lattice models. \emph{Commun. Math. Phys.} \textbf{62} (1978),
+1--34. \doi{10.1007/BF01940327}.
+
+\bibitem{b1} T. Bałaban. Propagators and renormalization transformations
+for lattice gauge theories. I. \emph{Commun. Math. Phys.} \textbf{95}
+(1984), 17--40. \doi{10.1007/BF01215753}.
+
+\bibitem{b2} T. Bałaban. Propagators and renormalization transformations
+for lattice gauge theories. II. \emph{Commun. Math. Phys.} \textbf{96}
+(1984), 223--250. \doi{10.1007/BF01240221}.
+
+\bibitem{b3} T. Bałaban. Averaging operations for lattice gauge theories.
+\emph{Commun. Math. Phys.} \textbf{98} (1985), 17--51.
+\doi{10.1007/BF01211042}.
+
+\bibitem{b4} T. Bałaban. Spaces of regular gauge field configurations
+on a lattice and gauge fixing conditions. \emph{Commun. Math. Phys.}
+\textbf{99} (1985), 75--102. \doi{10.1007/BF01466594}.
+
+\bibitem{b5} T. Bałaban. Renormalization group approach to lattice gauge
+field theories. I. Generation of effective actions in a small field
+approximation and a coupling constant renormalization in four dimensions.
+\emph{Commun. Math. Phys.} \textbf{109} (1987), 249--301.
+\doi{10.1007/BF01215223}.
+
+\bibitem{b6} T. Bałaban. Renormalization group approach to lattice gauge
+field theories. II. Cluster expansions. \emph{Commun. Math. Phys.}
+\textbf{116} (1988), 1--22. \doi{10.1007/BF01239022}.
+
+\bibitem{b7} T. Bałaban. Convergent renormalization expansions for
+lattice gauge theories. \emph{Commun. Math. Phys.} \textbf{119}
+(1988), 243--285. \doi{10.1007/BF01217741}.
+
+\bibitem{b8} T. Bałaban. Large field renormalization. I. The basic step
+of the \(R\) operation. \emph{Commun. Math. Phys.} \textbf{122} (1989),
+175--202. \doi{10.1007/BF01257412}.
+
+\bibitem{b9} T. Bałaban. Large field renormalization. II. Localization,
+exponentiation, and bounds for the \(R\) operation.
+\emph{Commun. Math. Phys.} \textbf{122} (1989), 355--392.
+\doi{10.1007/BF01238433}.
+
+\bibitem{clay} A. Jaffe and E. Witten.
+\href{https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf}{Quantum
+Yang--Mills theory}. In \emph{The Millennium Prize Problems},
+Clay Mathematics Institute and American Mathematical Society, 2006,
+129--152.
+
+\bibitem{lean4} L. de Moura and S. Ullrich.
+The Lean 4 theorem prover and programming language. In \emph{Automated
+Deduction, CADE 28}, Lecture Notes in Computer Science \textbf{12699},
+Springer, 2021, 625--635. \doi{10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib} The mathlib Community.
+The Lean mathematical library. In \emph{Proceedings of the 9th ACM
+SIGPLAN International Conference on Certified Programs and Proofs},
+ACM, 2020, 367--381. \doi{10.1145/3372885.3373824}.
+\end{thebibliography}
+\end{document}

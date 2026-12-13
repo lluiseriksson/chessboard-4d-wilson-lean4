@@ -1,0 +1,7 @@
+AST=(0,0,0)
+L=1   faces/fixed=(384, 192)   cycle/strict/zero=(16, 6, 7)   endpoints=16   seeds=4   max cubes=4
+L=2   faces/fixed=(12288, 3072)   cycle/strict/zero=(256, 78, 175)   endpoints=256   seeds=52   max cubes=16
+L=3   faces/fixed=(93312, 15552)   cycle/strict/zero=(4096, 726, 3367)   endpoints=4096   seeds=260   max cubes=16
+parity   mesh, floor(face threshold), floor(choice threshold) = (2006, 8258529, 757170)
+conditional   mesh, floor(face threshold), floor(choice threshold) = (1078, 1910152, 189292)
+All exact checks passed.

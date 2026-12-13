@@ -1,0 +1,1569 @@
+299 project constants reachable from 40 statement types: 176 definitions, 108 theorem statements, 7 inductive types, 7 constructors, 1 recursors, 0 opaque constants, 0 axioms. The walk stopped at 314 constants of Lean core, Batteries and Mathlib.
+-- YangMills/L0_Lattice/FiniteLattice.lean
+@[reducible] def YangMills.FinBox : ℕ → ℕ → Type :=
+fun d N => Fin d → Fin N
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+theorem YangMills.succ4._proof_2 (i : Fin 4) : (↑i + 1) % 4 < 4
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+def YangMills.succ4 : Fin 4 → Fin 4 :=
+fun i => ⟨(↑i + 1) % 4, ⋯⟩
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+constructor YangMills.FiniteLatticeGeometry.mk.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    [inst : Group G] →
+      (E : Type u_2) →
+        (P : Type u_3) →
+          [fintypeE : Fintype E] →
+            [fintypeP : Fintype P] →
+              (src dst : E → YangMills.FinBox d N) →
+                (reverse : E → E) →
+                  (∀ (e : E), reverse (reverse e) = e) →
+                    (∀ (e : E), src (reverse e) = dst e) →
+                      (∀ (e : E), dst (reverse e) = src e) →
+                        (plaquetteVertex : P → Fin 4 → YangMills.FinBox d N) →
+                          (plaquetteEdge : P → Fin 4 → E) →
+                            (∀ (p : P) (i : Fin 4), src (plaquetteEdge p i) = plaquetteVertex p i) →
+                              (∀ (p : P) (i : Fin 4), dst (plaquetteEdge p i) = plaquetteVertex p (YangMills.succ4 i)) →
+                                (∀ (u : YangMills.FinBox d N → G) (p : P),
+                                    (u (plaquetteVertex p 0))⁻¹ *
+                                                (u (plaquetteVertex p 0) * (u (plaquetteVertex p 1))⁻¹) *
+                                              (u (plaquetteVertex p 1) * (u (plaquetteVertex p 2))⁻¹) *
+                                            (u (plaquetteVertex p 2) * (u (plaquetteVertex p 3))⁻¹) *
+                                          (u (plaquetteVertex p 3) * (u (plaquetteVertex p 0))⁻¹) *
+                                        u (plaquetteVertex p 0) =
+                                      1) →
+                                  YangMills.FiniteLatticeGeometry d N G
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+class YangMills.FiniteLatticeGeometry.{u_1, u_2, u_3} (d N : ℕ) (G : Type u_1) [Group G] :
+  Type (max (u_2 + 1) (u_3 + 1))
+number of parameters: 4
+fields:
+  YangMills.FiniteLatticeGeometry.E : Type u_2
+  YangMills.FiniteLatticeGeometry.P : Type u_3
+  YangMills.FiniteLatticeGeometry.fintypeE : Fintype (YangMills.FiniteLatticeGeometry.E d N G)
+  YangMills.FiniteLatticeGeometry.fintypeP : Fintype (YangMills.FiniteLatticeGeometry.P d N G)
+  YangMills.FiniteLatticeGeometry.src : YangMills.FiniteLatticeGeometry.E d N G → YangMills.FinBox d N
+  YangMills.FiniteLatticeGeometry.dst : YangMills.FiniteLatticeGeometry.E d N G → YangMills.FinBox d N
+  YangMills.FiniteLatticeGeometry.reverse : YangMills.FiniteLatticeGeometry.E d N G →
+      YangMills.FiniteLatticeGeometry.E d N G
+  YangMills.FiniteLatticeGeometry.reverse_involutive : ∀ (e : YangMills.FiniteLatticeGeometry.E d N G),
+      YangMills.FiniteLatticeGeometry.reverse (YangMills.FiniteLatticeGeometry.reverse e) = e
+  YangMills.FiniteLatticeGeometry.src_reverse : ∀ (e : YangMills.FiniteLatticeGeometry.E d N G),
+      YangMills.FiniteLatticeGeometry.src (YangMills.FiniteLatticeGeometry.reverse e) =
+        YangMills.FiniteLatticeGeometry.dst e
+  YangMills.FiniteLatticeGeometry.dst_reverse : ∀ (e : YangMills.FiniteLatticeGeometry.E d N G),
+      YangMills.FiniteLatticeGeometry.dst (YangMills.FiniteLatticeGeometry.reverse e) =
+        YangMills.FiniteLatticeGeometry.src e
+  YangMills.FiniteLatticeGeometry.plaquetteVertex : YangMills.FiniteLatticeGeometry.P d N G →
+      Fin 4 → YangMills.FinBox d N
+  YangMills.FiniteLatticeGeometry.plaquetteEdge : YangMills.FiniteLatticeGeometry.P d N G →
+      Fin 4 → YangMills.FiniteLatticeGeometry.E d N G
+  YangMills.FiniteLatticeGeometry.plaquetteEdge_src : ∀ (p : YangMills.FiniteLatticeGeometry.P d N G) (i : Fin 4),
+      YangMills.FiniteLatticeGeometry.src (YangMills.FiniteLatticeGeometry.plaquetteEdge p i) =
+        YangMills.FiniteLatticeGeometry.plaquetteVertex p i
+  YangMills.FiniteLatticeGeometry.plaquetteEdge_dst : ∀ (p : YangMills.FiniteLatticeGeometry.P d N G) (i : Fin 4),
+      YangMills.FiniteLatticeGeometry.dst (YangMills.FiniteLatticeGeometry.plaquetteEdge p i) =
+        YangMills.FiniteLatticeGeometry.plaquetteVertex p (YangMills.succ4 i)
+  YangMills.FiniteLatticeGeometry.plaquette_gauge_telescope : ∀ (u : YangMills.FinBox d N → G)
+      (p : YangMills.FiniteLatticeGeometry.P d N G),
+      (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 0))⁻¹ *
+                  (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 0) *
+                    (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 1))⁻¹) *
+                (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 1) *
+                  (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 2))⁻¹) *
+              (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 2) *
+                (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 3))⁻¹) *
+            (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 3) *
+              (u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 0))⁻¹) *
+          u (YangMills.FiniteLatticeGeometry.plaquetteVertex p 0) =
+        1
+constructor:
+  YangMills.FiniteLatticeGeometry.mk.{u_1, u_2, u_3} {d N : ℕ} {G : Type u_1} [Group G] (E : Type u_2) (P : Type u_3)
+    [fintypeE : Fintype E] [fintypeP : Fintype P] (src dst : E → YangMills.FinBox d N) (reverse : E → E)
+    (reverse_involutive : ∀ (e : E), reverse (reverse e) = e) (src_reverse : ∀ (e : E), src (reverse e) = dst e)
+    (dst_reverse : ∀ (e : E), dst (reverse e) = src e) (plaquetteVertex : P → Fin 4 → YangMills.FinBox d N)
+    (plaquetteEdge : P → Fin 4 → E)
+    (plaquetteEdge_src : ∀ (p : P) (i : Fin 4), src (plaquetteEdge p i) = plaquetteVertex p i)
+    (plaquetteEdge_dst : ∀ (p : P) (i : Fin 4), dst (plaquetteEdge p i) = plaquetteVertex p (YangMills.succ4 i))
+    (plaquette_gauge_telescope :
+      ∀ (u : YangMills.FinBox d N → G) (p : P),
+        (u (plaquetteVertex p 0))⁻¹ * (u (plaquetteVertex p 0) * (u (plaquetteVertex p 1))⁻¹) *
+                  (u (plaquetteVertex p 1) * (u (plaquetteVertex p 2))⁻¹) *
+                (u (plaquetteVertex p 2) * (u (plaquetteVertex p 3))⁻¹) *
+              (u (plaquetteVertex p 3) * (u (plaquetteVertex p 0))⁻¹) *
+            u (plaquetteVertex p 0) =
+          1) :
+    YangMills.FiniteLatticeGeometry d N G
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+def YangMills.FiniteLatticeGeometry.E.{u_1, u_2, u_3} : (d N : ℕ) →
+  (G : Type u_1) → {inst : Group G} → [self : YangMills.FiniteLatticeGeometry d N G] → Type u_2 :=
+fun d N G {inst} [self : YangMills.FiniteLatticeGeometry d N G] => self.1
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+def YangMills.FiniteLatticeGeometry.reverse.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    {inst : Group G} →
+      [self : YangMills.FiniteLatticeGeometry d N G] →
+        YangMills.FiniteLatticeGeometry.E d N G → YangMills.FiniteLatticeGeometry.E d N G :=
+fun d N G {inst} [self : YangMills.FiniteLatticeGeometry d N G] => self.7
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+constructor YangMills.GaugeConfig.mk.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    [inst : Group G] →
+      [inst_1 : YangMills.FiniteLatticeGeometry d N G] →
+        (toFun : YangMills.FiniteLatticeGeometry.E d N G → G) →
+          (∀ (e : YangMills.FiniteLatticeGeometry.E d N G),
+              toFun (YangMills.FiniteLatticeGeometry.reverse e) = (toFun e)⁻¹) →
+            YangMills.GaugeConfig d N G
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+structure YangMills.GaugeConfig.{u_1, u_2, u_3} (d N : ℕ) (G : Type u_1) [Group G]
+  [YangMills.FiniteLatticeGeometry d N G] : Type (max u_1 u_2)
+number of parameters: 5
+fields:
+  YangMills.GaugeConfig.toFun : YangMills.FiniteLatticeGeometry.E d N G → G
+  YangMills.GaugeConfig.map_reverse : ∀ (e : YangMills.FiniteLatticeGeometry.E d N G),
+      self.toFun (YangMills.FiniteLatticeGeometry.reverse e) = (self.toFun e)⁻¹
+constructor:
+  YangMills.GaugeConfig.mk.{u_1, u_2, u_3} {d N : ℕ} {G : Type u_1} [Group G] [YangMills.FiniteLatticeGeometry d N G]
+    (toFun : YangMills.FiniteLatticeGeometry.E d N G → G)
+    (map_reverse :
+      ∀ (e : YangMills.FiniteLatticeGeometry.E d N G),
+        toFun (YangMills.FiniteLatticeGeometry.reverse e) = (toFun e)⁻¹) :
+    YangMills.GaugeConfig d N G
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+@[reducible] def YangMills.SUN_State_Concrete : ℕ → Type :=
+fun N_c => ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ)
+-- YangMills/RG/WilsonPlaquetteHessian.lean
+@[reducible] def YangMills.RG.Plaquette.SU : ℕ → Type :=
+fun n => YangMills.SUN_State_Concrete n
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+constructor YangMills.ConcreteEdge.mk : {d N : ℕ} → YangMills.FinBox d N → Fin d → Bool → YangMills.ConcreteEdge d N
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+structure YangMills.ConcreteEdge (d N : ℕ) : Type
+number of parameters: 2
+fields:
+  YangMills.ConcreteEdge.source : YangMills.FinBox d N
+  YangMills.ConcreteEdge.dir : Fin d
+  YangMills.ConcreteEdge.sign : Bool
+constructor:
+  YangMills.ConcreteEdge.mk {d N : ℕ} (source : YangMills.FinBox d N) (dir : Fin d) (sign : Bool) :
+    YangMills.ConcreteEdge d N
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+constructor YangMills.ConcretePlaquette.mk : {d N : ℕ} →
+  YangMills.FinBox d N → (dir1 dir2 : Fin d) → dir1 < dir2 → YangMills.ConcretePlaquette d N
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+structure YangMills.ConcretePlaquette (d N : ℕ) : Type
+number of parameters: 2
+fields:
+  YangMills.ConcretePlaquette.site : YangMills.FinBox d N
+  YangMills.ConcretePlaquette.dir1 : Fin d
+  YangMills.ConcretePlaquette.dir2 : Fin d
+  YangMills.ConcretePlaquette.hlt : self.dir1 < self.dir2
+constructor:
+  YangMills.ConcretePlaquette.mk {d N : ℕ} (site : YangMills.FinBox d N) (dir1 dir2 : Fin d) (hlt : dir1 < dir2) :
+    YangMills.ConcretePlaquette d N
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.instFintypeConcreteEdge.match_1.{u_1} : (d N : ℕ) →
+  (motive : YangMills.FinBox d N × Fin d × Bool → Sort u_1) →
+    (x : YangMills.FinBox d N × Fin d × Bool) →
+      ((s : YangMills.FinBox d N) → (mu : Fin d) → (b : Bool) → motive (s, mu, b)) → motive x :=
+fun d N motive x h_1 => Prod.casesOn x fun fst snd => Prod.casesOn snd fun fst_1 snd => h_1 fst fst_1 snd
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[reducible] def YangMills.ConcreteEdge.source : {d N : ℕ} → YangMills.ConcreteEdge d N → YangMills.FinBox d N :=
+fun d N self => self.1
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[reducible] def YangMills.ConcreteEdge.dir : {d N : ℕ} → YangMills.ConcreteEdge d N → Fin d :=
+fun d N self => self.2
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[reducible] def YangMills.ConcreteEdge.sign : {d N : ℕ} → YangMills.ConcreteEdge d N → Bool :=
+fun d N self => self.3
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instFintypeConcreteEdge._proof_1 (d N : ℕ) (x✝ : YangMills.FinBox d N × Fin d × Bool) :
+  ((match x✝ with
+        | (s, mu, b) => { source := s, dir := mu, sign := b }).source,
+      (match x✝ with
+        | (s, mu, b) => { source := s, dir := mu, sign := b }).dir,
+      (match x✝ with
+        | (s, mu, b) => { source := s, dir := mu, sign := b }).sign) =
+    ((match x✝ with
+        | (s, mu, b) => { source := s, dir := mu, sign := b }).source,
+      (match x✝ with
+        | (s, mu, b) => { source := s, dir := mu, sign := b }).dir,
+      (match x✝ with
+        | (s, mu, b) => { source := s, dir := mu, sign := b }).sign)
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instFintypeConcreteEdge._proof_2 (d N : ℕ) (x✝ : YangMills.ConcreteEdge d N) :
+  (match (x✝.source, x✝.dir, x✝.sign) with
+    | (s, mu, b) => { source := s, dir := mu, sign := b }) =
+    match (x✝.source, x✝.dir, x✝.sign) with
+    | (s, mu, b) => { source := s, dir := mu, sign := b }
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[implicit_reducible] def YangMills.instFintypeConcreteEdge : (d N : ℕ) → Fintype (YangMills.ConcreteEdge d N) :=
+fun d N =>
+  Fintype.ofEquiv (YangMills.FinBox d N × Fin d × Bool)
+    {
+      toFun := fun x =>
+        match x with
+        | (s, mu, b) => { source := s, dir := mu, sign := b },
+      invFun := fun e => (e.source, e.dir, e.sign), left_inv := ⋯, right_inv := ⋯ }
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+recursor YangMills.ConcretePlaquette.rec.{u} : {d N : ℕ} →
+  {motive : YangMills.ConcretePlaquette d N → Sort u} →
+    ((site : YangMills.FinBox d N) →
+        (dir1 dir2 : Fin d) → (hlt : dir1 < dir2) → motive { site := site, dir1 := dir1, dir2 := dir2, hlt := hlt }) →
+      (t : YangMills.ConcretePlaquette d N) → motive t
+number of parameters: 2
+number of indices: 0
+number of motives: 1
+number of minors: 1
+rules:
+for YangMills.ConcretePlaquette.mk (4 fields): fun d N motive mk site dir1 dir2 hlt => mk site dir1 dir2 hlt
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[reducible] def YangMills.ConcretePlaquette.casesOn.{u} : {d N : ℕ} →
+  {motive : YangMills.ConcretePlaquette d N → Sort u} →
+    (t : YangMills.ConcretePlaquette d N) →
+      ((site : YangMills.FinBox d N) →
+          (dir1 dir2 : Fin d) → (hlt : dir1 < dir2) → motive { site := site, dir1 := dir1, dir2 := dir2, hlt := hlt }) →
+        motive t :=
+fun {d N} {motive} t mk => YangMills.ConcretePlaquette.rec (fun site dir1 dir2 hlt => mk site dir1 dir2 hlt) t
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.instDecidableEqConcretePlaquette.decEq.match_1.{u_1} : {d N : ℕ} →
+  (motive : YangMills.ConcretePlaquette d N → YangMills.ConcretePlaquette d N → Sort u_1) →
+    (x x_1 : YangMills.ConcretePlaquette d N) →
+      ((a : YangMills.FinBox d N) →
+          (a_1 a_2 : Fin d) →
+            (a_3 : a_1 < a_2) →
+              (b : YangMills.FinBox d N) →
+                (b_1 b_2 : Fin d) →
+                  (b_3 : b_1 < b_2) →
+                    motive { site := a, dir1 := a_1, dir2 := a_2, hlt := a_3 }
+                      { site := b, dir1 := b_1, dir2 := b_2, hlt := b_3 }) →
+        motive x x_1 :=
+fun {d N} motive x x_1 h_1 =>
+  YangMills.ConcretePlaquette.casesOn x fun site dir1 dir2 hlt =>
+    YangMills.ConcretePlaquette.casesOn x_1 fun site_1 dir1_1 dir2_1 hlt_1 =>
+      h_1 site dir1 dir2 hlt site_1 dir1_1 dir2_1 hlt_1
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instDecidableEqConcretePlaquette.decEq._proof_1 {d✝ : ℕ} (a✝ a✝¹ : Fin d✝) (a✝² : a✝ < a✝¹) :
+  a✝² = a✝²
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instDecidableEqConcretePlaquette.decEq._proof_2 {d✝ N✝ : ℕ} (a✝ : YangMills.FinBox d✝ N✝)
+  (a✝¹ a✝² : Fin d✝) (a✝³ : a✝¹ < a✝²) :
+  { site := a✝, dir1 := a✝¹, dir2 := a✝², hlt := a✝³ } = { site := a✝, dir1 := a✝¹, dir2 := a✝², hlt := a✝³ }
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instDecidableEqConcretePlaquette.decEq._proof_3 {d✝ N✝ : ℕ} (a✝ : YangMills.FinBox d✝ N✝)
+  (a✝¹ a✝² : Fin d✝) (a✝³ : a✝¹ < a✝²) (b✝ : Fin d✝) (b✝¹ : a✝¹ < b✝) :
+  ¬a✝² = b✝ →
+    { site := a✝, dir1 := a✝¹, dir2 := a✝², hlt := a✝³ } = { site := a✝, dir1 := a✝¹, dir2 := b✝, hlt := b✝¹ } → False
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instDecidableEqConcretePlaquette.decEq._proof_4 {d✝ N✝ : ℕ} (a✝ : YangMills.FinBox d✝ N✝)
+  (a✝¹ a✝² : Fin d✝) (a✝³ : a✝¹ < a✝²) (b✝ b✝¹ : Fin d✝) (b✝² : b✝ < b✝¹) :
+  ¬a✝¹ = b✝ →
+    { site := a✝, dir1 := a✝¹, dir2 := a✝², hlt := a✝³ } = { site := a✝, dir1 := b✝, dir2 := b✝¹, hlt := b✝² } → False
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instDecidableEqConcretePlaquette.decEq._proof_5 {d✝ N✝ : ℕ} (a✝ : YangMills.FinBox d✝ N✝)
+  (a✝¹ a✝² : Fin d✝) (a✝³ : a✝¹ < a✝²) (b✝ : YangMills.FinBox d✝ N✝) (b✝¹ b✝² : Fin d✝) (b✝³ : b✝¹ < b✝²) :
+  ¬a✝ = b✝ →
+    { site := a✝, dir1 := a✝¹, dir2 := a✝², hlt := a✝³ } = { site := b✝, dir1 := b✝¹, dir2 := b✝², hlt := b✝³ } → False
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.instDecidableEqConcretePlaquette.decEq : {d N : ℕ} →
+  (x x_1 : YangMills.ConcretePlaquette d N) → Decidable (x = x_1) :=
+fun {d N} x x_1 =>
+  match x, x_1 with
+  | { site := a, dir1 := a_1, dir2 := a_2, hlt := a_3 }, { site := b, dir1 := b_1, dir2 := b_2, hlt := b_3 } =>
+    if h : a = b then
+      h ▸
+        if h : a_1 = b_1 then
+          Eq.ndrec (motive := fun b =>
+            (b_4 : b < b_2) →
+              Decidable
+                ({ site := a, dir1 := a_1, dir2 := a_2, hlt := a_3 } =
+                  { site := a, dir1 := b, dir2 := b_2, hlt := b_4 }))
+            (fun b =>
+              if h : a_2 = b_2 then
+                Eq.ndrec (motive := fun b =>
+                  (b_4 : a_1 < b) →
+                    Decidable
+                      ({ site := a, dir1 := a_1, dir2 := a_2, hlt := a_3 } =
+                        { site := a, dir1 := a_1, dir2 := b, hlt := b_4 }))
+                  (fun b =>
+                    have h := ⋯;
+                    h ▸ isTrue ⋯)
+                  h b
+              else isFalse ⋯)
+            h b_3
+        else isFalse ⋯
+    else isFalse ⋯
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[implicit_reducible] def YangMills.instDecidableEqConcretePlaquette : {d N : ℕ} →
+  DecidableEq (YangMills.ConcretePlaquette d N) :=
+fun {d N} => YangMills.instDecidableEqConcretePlaquette.decEq
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.instFintypeConcretePlaquette._proof_1 (d N : ℕ) (x✝ : YangMills.ConcretePlaquette d N) :
+  x✝ ∈
+    Finset.univ.biUnion fun x =>
+      Finset.univ.biUnion fun i =>
+        Finset.univ.biUnion fun j => if h : i < j then {{ site := x, dir1 := i, dir2 := j, hlt := h }} else ∅
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[implicit_reducible] def YangMills.instFintypeConcretePlaquette : (d N : ℕ) →
+  Fintype (YangMills.ConcretePlaquette d N) :=
+fun d N =>
+  {
+    elems :=
+      Finset.univ.biUnion fun x =>
+        Finset.univ.biUnion fun i =>
+          Finset.univ.biUnion fun j => if h : i < j then {{ site := x, dir1 := i, dir2 := j, hlt := h }} else ∅,
+    complete := ⋯ }
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.FinBox.shift._proof_1 {d N : ℕ} [NeZero N] (x : YangMills.FinBox d N) (i : Fin d) :
+  (↑(x i) + 1) % N < N
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.FinBox.shift : {d N : ℕ} → [NeZero N] → YangMills.FinBox d N → Fin d → YangMills.FinBox d N :=
+fun {d N} [NeZero N] x i j => if j = i then ⟨(↑(x i) + 1) % N, ⋯⟩ else x j
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.ConcreteEdge.srcV : {d N : ℕ} → [NeZero N] → YangMills.ConcreteEdge d N → YangMills.FinBox d N :=
+fun {d N} [NeZero N] e => if e.sign = true then e.source else e.source.shift e.dir
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.ConcreteEdge.dstV : {d N : ℕ} → [NeZero N] → YangMills.ConcreteEdge d N → YangMills.FinBox d N :=
+fun {d N} [NeZero N] e => if e.sign = true then e.source.shift e.dir else e.source
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.finBoxGeometry._proof_1 (d N : ℕ) (e : YangMills.ConcreteEdge d N) :
+  { source := { source := e.source, dir := e.dir, sign := !e.sign }.source,
+      dir := { source := e.source, dir := e.dir, sign := !e.sign }.dir,
+      sign := !{ source := e.source, dir := e.dir, sign := !e.sign }.sign } =
+    e
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.finBoxGeometry._proof_2 (d N : ℕ) [NeZero N] (e : YangMills.ConcreteEdge d N) :
+  { source := e.source, dir := e.dir, sign := !e.sign }.srcV = e.dstV
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.finBoxGeometry._proof_3 (d N : ℕ) [NeZero N] (e : YangMills.ConcreteEdge d N) :
+  { source := e.source, dir := e.dir, sign := !e.sign }.dstV = e.srcV
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.ConcretePlaquette.vertices.match_1.{u_1} : (motive : Fin 4 → Sort u_1) →
+  (x : Fin 4) →
+    ((isLt : 0 < 4) → motive ⟨0, isLt⟩) →
+      ((isLt : 1 < 4) → motive ⟨1, isLt⟩) →
+        ((isLt : 2 < 4) → motive ⟨2, isLt⟩) → ((isLt : 3 < 4) → motive ⟨3, isLt⟩) → motive x :=
+fun motive x h_1 h_2 h_3 h_4 =>
+  Fin.casesOn x fun val isLt =>
+    Nat.casesOn (motive := fun x => (isLt : x < 4) → motive ⟨x, isLt⟩) val (fun isLt => h_1 isLt)
+      (fun n isLt =>
+        Nat.casesOn (motive := fun x => (isLt : x.succ < 4) → motive ⟨x.succ, isLt⟩) n (fun isLt => h_2 isLt)
+          (fun n isLt =>
+            Nat.casesOn (motive := fun x => (isLt : x.succ.succ < 4) → motive ⟨x.succ.succ, isLt⟩) n
+              (fun isLt => h_3 isLt)
+              (fun n isLt =>
+                Nat.casesOn (motive := fun x => (isLt : x.succ.succ.succ < 4) → motive ⟨x.succ.succ.succ, isLt⟩) n
+                  (fun isLt => h_4 isLt) (fun n isLt => ⋯.elim) isLt)
+              isLt)
+          isLt)
+      isLt
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[reducible] def YangMills.ConcretePlaquette.site : {d N : ℕ} →
+  YangMills.ConcretePlaquette d N → YangMills.FinBox d N :=
+fun d N self => self.1
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[reducible] def YangMills.ConcretePlaquette.dir1 : {d N : ℕ} → YangMills.ConcretePlaquette d N → Fin d :=
+fun d N self => self.2
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[reducible] def YangMills.ConcretePlaquette.dir2 : {d N : ℕ} → YangMills.ConcretePlaquette d N → Fin d :=
+fun d N self => self.3
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.ConcretePlaquette.vertices : {d N : ℕ} →
+  [NeZero N] → YangMills.ConcretePlaquette d N → Fin 4 → YangMills.FinBox d N :=
+fun {d N} [NeZero N] p x =>
+  match x with
+  | ⟨0, isLt⟩ => p.site
+  | ⟨1, isLt⟩ => p.site.shift p.dir1
+  | ⟨2, isLt⟩ => (p.site.shift p.dir1).shift p.dir2
+  | ⟨3, isLt⟩ => p.site.shift p.dir2
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+def YangMills.ConcretePlaquette.edges : {d N : ℕ} →
+  [NeZero N] → YangMills.ConcretePlaquette d N → Fin 4 → YangMills.ConcreteEdge d N :=
+fun {d N} [NeZero N] p x =>
+  match x with
+  | ⟨0, isLt⟩ => { source := p.site, dir := p.dir1, sign := true }
+  | ⟨1, isLt⟩ => { source := p.site.shift p.dir1, dir := p.dir2, sign := true }
+  | ⟨2, isLt⟩ => { source := p.site.shift p.dir2, dir := p.dir1, sign := false }
+  | ⟨3, isLt⟩ => { source := p.site, dir := p.dir2, sign := false }
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.finBoxGeometry._proof_4 (d N : ℕ) [NeZero N] (p : YangMills.ConcretePlaquette d N) (i : Fin 4) :
+  (p.edges i).srcV = p.vertices i
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.finBoxGeometry._proof_5 (d N : ℕ) [NeZero N] (p : YangMills.ConcretePlaquette d N) (i : Fin 4) :
+  (p.edges i).dstV = p.vertices (YangMills.succ4 i)
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+theorem YangMills.concretePlaquette_gauge_telescope.{u_1} {d N : ℕ} [NeZero N] {G : Type u_1} [Group G]
+  (u : YangMills.FinBox d N → G) (p : YangMills.ConcretePlaquette d N) :
+  (u (p.vertices 0))⁻¹ * (u (p.vertices 0) * (u (p.vertices 1))⁻¹) * (u (p.vertices 1) * (u (p.vertices 2))⁻¹) *
+          (u (p.vertices 2) * (u (p.vertices 3))⁻¹) *
+        (u (p.vertices 3) * (u (p.vertices 0))⁻¹) *
+      u (p.vertices 0) =
+    1
+-- YangMills/L0_Lattice/FiniteLatticeGeometryInstance.lean
+@[implicit_reducible] def YangMills.finBoxGeometry.{u_1} : (d N : ℕ) →
+  [NeZero N] → [NeZero d] → (G : Type u_1) → [inst : Group G] → YangMills.FiniteLatticeGeometry d N G :=
+fun d N [NeZero N] [NeZero d] G [Group G] =>
+  { E := YangMills.ConcreteEdge d N, P := YangMills.ConcretePlaquette d N,
+    fintypeE := YangMills.instFintypeConcreteEdge d N, fintypeP := YangMills.instFintypeConcretePlaquette d N,
+    src := fun e => e.srcV, dst := fun e => e.dstV,
+    reverse := fun e => { source := e.source, dir := e.dir, sign := !e.sign }, reverse_involutive := ⋯,
+    src_reverse := ⋯, dst_reverse := ⋯, plaquetteVertex := fun p i => p.vertices i,
+    plaquetteEdge := fun p i => p.edges i, plaquetteEdge_src := ⋯, plaquetteEdge_dst := ⋯,
+    plaquette_gauge_telescope := ⋯ }
+-- YangMills/RG/WilsonPlaquetteSplit.lean
+@[reducible] def YangMills.RG.Plaquette.Config : (d L : ℕ) → ℕ → [NeZero d] → [NeZero L] → Type :=
+fun d L n [NeZero d] [NeZero L] => YangMills.GaugeConfig d L (YangMills.RG.Plaquette.SU n)
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+@[reducible] def YangMills.PosEdge : ℕ → ℕ → Type :=
+fun d N => { e // e.sign = true }
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+theorem YangMills.posToFun._proof_1 {d N : ℕ} (e : YangMills.ConcreteEdge d N) :
+  { source := e.source, dir := e.dir, sign := true }.sign = { source := e.source, dir := e.dir, sign := true }.sign
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+def YangMills.posToFun.{u_1} : {d N : ℕ} →
+  {G : Type u_1} → [Group G] → (YangMills.PosEdge d N → G) → YangMills.ConcreteEdge d N → G :=
+fun {d N} {G} [Group G] f e =>
+  if h : e.sign = true then f ⟨e, h⟩ else (f ⟨{ source := e.source, dir := e.dir, sign := true }, ⋯⟩)⁻¹
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+theorem YangMills.posToConfig._proof_1.{u_1} {d N : ℕ} [NeZero d] [NeZero N] {G : Type u_1} [Group G]
+  (f : YangMills.PosEdge d N → G) (e : YangMills.FiniteLatticeGeometry.E d N G) :
+  YangMills.posToFun f (YangMills.FiniteLatticeGeometry.reverse e) = (YangMills.posToFun f e)⁻¹
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+def YangMills.posToConfig.{u_1} : {d N : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero N] →
+      {G : Type u_1} → [inst_2 : Group G] → (YangMills.PosEdge d N → G) → YangMills.GaugeConfig d N G :=
+fun {d N} [NeZero d] [NeZero N] {G} [Group G] f => { toFun := YangMills.posToFun f, map_reverse := ⋯ }
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+def YangMills.configToPos.match_1.{u_1} : {d N : ℕ} →
+  (motive : YangMills.PosEdge d N → Sort u_1) →
+    (x : YangMills.PosEdge d N) →
+      ((e : YangMills.ConcreteEdge d N) → (property : e.sign = true) → motive ⟨e, property⟩) → motive x :=
+fun {d N} motive x h_1 => Subtype.casesOn x fun val property => h_1 val property
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+@[reducible] def YangMills.GaugeConfig.toFun.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    [inst : Group G] →
+      [inst_1 : YangMills.FiniteLatticeGeometry d N G] →
+        YangMills.GaugeConfig d N G → YangMills.FiniteLatticeGeometry.E d N G → G :=
+fun d N G [Group G] [YangMills.FiniteLatticeGeometry d N G] self => self.1
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+def YangMills.configToPos.{u_1} : {d N : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero N] →
+      {G : Type u_1} → [inst_2 : Group G] → YangMills.GaugeConfig d N G → YangMills.PosEdge d N → G :=
+fun {d N} [NeZero d] [NeZero N] {G} [Group G] A x =>
+  match x with
+  | ⟨e, property⟩ => A.toFun e
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+theorem YangMills.gaugeConfigEquiv._proof_1.{u_1} {d N : ℕ} [NeZero d] [NeZero N] {G : Type u_1} [Group G]
+  (f : YangMills.PosEdge d N → G) : YangMills.configToPos (YangMills.posToConfig f) = f
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+theorem YangMills.gaugeConfigEquiv._proof_2.{u_1} {d N : ℕ} [NeZero d] [NeZero N] {G : Type u_1} [Group G]
+  (A : YangMills.GaugeConfig d N G) : YangMills.posToConfig (YangMills.configToPos A) = A
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+def YangMills.gaugeConfigEquiv.{u_1} : {d N : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero N] →
+      {G : Type u_1} → [inst_2 : Group G] → (YangMills.PosEdge d N → G) ≃ YangMills.GaugeConfig d N G :=
+fun {d N} [NeZero d] [NeZero N] {G} [Group G] =>
+  { toFun := YangMills.posToConfig, invFun := YangMills.configToPos, left_inv := ⋯, right_inv := ⋯ }
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+@[implicit_reducible] def YangMills.instMeasurableSpaceGaugeConfig.{u_1} : {d N : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero N] →
+      {G : Type u_1} → [inst_2 : Group G] → [MeasurableSpace G] → MeasurableSpace (YangMills.GaugeConfig d N G) :=
+fun {d N} [NeZero d] [NeZero N] {G} [Group G] [MeasurableSpace G] =>
+  MeasurableSpace.comap (⇑YangMills.gaugeConfigEquiv.symm) inferInstance
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+@[implicit_reducible] def YangMills.instMeasurableSpaceMatrix : (n : ℕ) → MeasurableSpace (Matrix (Fin n) (Fin n) ℂ) :=
+fun n => id inferInstance
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+@[implicit_reducible] def YangMills.instMeasurableSpaceSUN : (n : ℕ) →
+  MeasurableSpace ↥(Matrix.specialUnitaryGroup (Fin n) ℂ) :=
+fun n => inferInstance
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+def YangMills.gaugeMeasureFrom.{u_1} : {d N : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero N] →
+      {G : Type u_1} →
+        [inst_2 : Group G] →
+          [inst_3 : MeasurableSpace G] →
+            MeasureTheory.Measure G → MeasureTheory.Measure (YangMills.GaugeConfig d N G) :=
+fun {d N} [NeZero d] [NeZero N] {G} [Group G] [MeasurableSpace G] μ =>
+  MeasureTheory.Measure.map (⇑YangMills.gaugeConfigEquiv) (MeasureTheory.Measure.pi fun x => μ)
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+def YangMills.FiniteLatticeGeometry.P.{u_1, u_2, u_3} : (d N : ℕ) →
+  (G : Type u_1) → {inst : Group G} → [self : YangMills.FiniteLatticeGeometry d N G] → Type u_3 :=
+fun d N G {inst} [self : YangMills.FiniteLatticeGeometry d N G] => self.2
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+@[reducible] def YangMills.FiniteLatticeGeometry.fintypeP.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    {inst : Group G} →
+      [self : YangMills.FiniteLatticeGeometry d N G] → Fintype (YangMills.FiniteLatticeGeometry.P d N G) :=
+fun d N G {inst} [self : YangMills.FiniteLatticeGeometry d N G] => self.4
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+def YangMills.FiniteLatticeGeometry.plaquetteEdge.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    {inst : Group G} →
+      [self : YangMills.FiniteLatticeGeometry d N G] →
+        YangMills.FiniteLatticeGeometry.P d N G → Fin 4 → YangMills.FiniteLatticeGeometry.E d N G :=
+fun d N G {inst} [self : YangMills.FiniteLatticeGeometry d N G] => self.12
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+theorem YangMills.GaugeConfig.plaquetteHolonomy._proof_1 : NeZero (3 + 1)
+-- YangMills/L0_Lattice/GaugeConfigurations.lean
+def YangMills.GaugeConfig.plaquetteHolonomy.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    [inst : Group G] →
+      [inst_1 : YangMills.FiniteLatticeGeometry d N G] →
+        YangMills.GaugeConfig d N G → YangMills.FiniteLatticeGeometry.P d N G → G :=
+fun {d N} {G} [Group G] [YangMills.FiniteLatticeGeometry d N G] A p =>
+  A.toFun (YangMills.FiniteLatticeGeometry.plaquetteEdge p 0) *
+        A.toFun (YangMills.FiniteLatticeGeometry.plaquetteEdge p 1) *
+      A.toFun (YangMills.FiniteLatticeGeometry.plaquetteEdge p 2) *
+    A.toFun (YangMills.FiniteLatticeGeometry.plaquetteEdge p 3)
+-- YangMills/L0_Lattice/WilsonAction.lean
+def YangMills.wilsonAction.{u_1, u_2, u_3} : {d N : ℕ} →
+  {G : Type u_1} →
+    [inst : Group G] → [inst_1 : YangMills.FiniteLatticeGeometry d N G] → (G → ℝ) → YangMills.GaugeConfig d N G → ℝ :=
+fun {d N} {G} [Group G] [YangMills.FiniteLatticeGeometry d N G] plaquetteEnergy A =>
+  ∑ p, plaquetteEnergy (A.plaquetteHolonomy p)
+-- YangMills/L1_GibbsMeasure/GibbsMeasure.lean
+def YangMills.gibbsMeasure.{u_1} : {d N : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero N] →
+      {G : Type u_1} →
+        [inst_2 : Group G] →
+          [inst_3 : MeasurableSpace G] →
+            MeasureTheory.Measure G → (G → ℝ) → ℝ → MeasureTheory.Measure (YangMills.GaugeConfig d N G) :=
+fun {d N} [NeZero d] [NeZero N] {G} [Group G] [MeasurableSpace G] μ plaquetteEnergy β =>
+  (YangMills.gaugeMeasureFrom μ).tilted fun U => -β * YangMills.wilsonAction plaquetteEnergy U
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+theorem YangMills.instIsTopologicalGroupSUN (n : ℕ) [NeZero n] :
+  IsTopologicalGroup ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+theorem YangMills.instBorelSpaceSUN (n : ℕ) : BorelSpace ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+theorem YangMills.sunPositiveCompacts._proof_1 (N_c : ℕ) [NeZero N_c] : IsCompact Set.univ
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+theorem YangMills.sunPositiveCompacts._proof_2 (N_c : ℕ) : (interior Set.univ).Nonempty
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+def YangMills.sunPositiveCompacts : (N_c : ℕ) →
+  [NeZero N_c] → TopologicalSpace.PositiveCompacts ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ) :=
+fun N_c [NeZero N_c] => { carrier := Set.univ, isCompact' := ⋯, interior_nonempty' := ⋯ }
+-- YangMills/P8_PhysicalGap/SUN_StateConstruction.lean
+def YangMills.sunHaarProb : (N_c : ℕ) →
+  [NeZero N_c] → MeasureTheory.Measure ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ) :=
+fun N_c [NeZero N_c] => MeasureTheory.Measure.haarMeasure (YangMills.sunPositiveCompacts N_c)
+-- YangMills/ClayCore/SchurPhysicalBridge.lean
+def YangMills.fundamentalObservable : (N_c : ℕ) → [NeZero N_c] → ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ) → ℝ :=
+fun N_c [NeZero N_c] U => (↑U).trace.re
+-- YangMills/RG/CorrelatorBridgeProvenance.lean
+def YangMills.RG.wilsonGibbsMeasure : {d N : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero N] →
+      (N_c : ℕ) →
+        [NeZero N_c] →
+          ℝ → MeasureTheory.Measure (YangMills.GaugeConfig d N ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ)) :=
+fun {d N} [NeZero d] [NeZero N] N_c [NeZero N_c] β =>
+  YangMills.gibbsMeasure (YangMills.sunHaarProb N_c) (YangMills.fundamentalObservable N_c) β
+-- YangMills/RG/BalabanPeierls.lean
+theorem YangMills.RG.Balaban.gibbs._proof_1 : NeZero (3 + 1)
+-- YangMills/RG/BalabanPeierls.lean
+@[reducible] def YangMills.RG.Balaban.gibbs : (L n : ℕ) →
+  [inst : NeZero L] →
+    [NeZero n] → ℝ → MeasureTheory.Measure (YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)) :=
+fun L n [NeZero L] [NeZero n] β => YangMills.RG.wilsonGibbsMeasure n (-(β / ↑n))
+-- YangMills/RG/WilsonPlaquetteSplit.lean
+@[reducible] def YangMills.RG.Plaquette.productLaw : (d L n : ℕ) →
+  [NeZero n] → MeasureTheory.Measure (YangMills.PosEdge d L → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)) :=
+fun d L n [NeZero n] => MeasureTheory.Measure.pi fun x => YangMills.sunHaarProb n
+-- YangMills/RG/BalabanWeight.lean
+theorem YangMills.RG.Balaban.density._proof_1 : NeZero (3 + 1)
+-- YangMills/RG/BalabanChart.lean
+def YangMills.RG.Balaban.defect : {n : ℕ} → [NeZero n] → YangMills.RG.Plaquette.SU n → ℝ :=
+fun {n} [NeZero n] U => 1 - YangMills.fundamentalObservable n U / ↑n
+-- YangMills/RG/BalabanWeight.lean
+def YangMills.RG.Balaban.density : {L n : ℕ} →
+  [inst : NeZero L] → [NeZero n] → ℝ → YangMills.RG.Plaquette.Config 4 L n → ℝ :=
+fun {L n} [NeZero L] [NeZero n] β A =>
+  Real.exp (-β * ∑ p, YangMills.RG.Balaban.defect (YangMills.GaugeConfig.plaquetteHolonomy A p))
+-- YangMills/RG/BalabanWeight.lean
+theorem YangMills.RG.Balaban.gibbs_integral {L n : ℕ} [NeZero L] [NeZero n] (β : ℝ)
+  (F : YangMills.RG.Plaquette.Config 4 L n → ℝ) :
+  ∫ (A : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)), F A ∂YangMills.RG.Balaban.gibbs L n β =
+    (∫ (x : YangMills.PosEdge 4 L → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        F (YangMills.gaugeConfigEquiv x) *
+          YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv x) ∂YangMills.RG.Plaquette.productLaw 4 L n) /
+      ∫ (x : YangMills.PosEdge 4 L → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv x) ∂YangMills.RG.Plaquette.productLaw 4 L n
+-- YangMills/RG/ReflectionPositivityProduct.lean
+constructor YangMills.RG.ReflPos.Reflection.mk.{u_3, u_4} : {ι : Type u_3} →
+  {G : Type u_4} →
+    [inst : MeasurableSpace G] →
+      {μ : MeasureTheory.Measure G} →
+        (r : ι → ι) →
+          (j : ι → G → G) →
+            (P : ι → Prop) →
+              (∀ (e : ι), r (r e) = e) →
+                (∀ (e : ι), MeasureTheory.MeasurePreserving (j e) μ μ) →
+                  (∀ (e : ι) (g : G), j e (j (r e) g) = g) →
+                    (∀ (e : ι), P e → ¬P (r e)) →
+                      (∀ (e : ι), ¬P e → ¬P (r e) → r e = e ∧ ∀ (g : G), j e g = g) →
+                        YangMills.RG.ReflPos.Reflection ι G μ
+-- YangMills/RG/ReflectionPositivityProduct.lean
+structure YangMills.RG.ReflPos.Reflection.{u_3, u_4} (ι : Type u_3) (G : Type u_4) [MeasurableSpace G]
+  (μ : MeasureTheory.Measure G) : Type (max u_3 u_4)
+number of parameters: 4
+fields:
+  YangMills.RG.ReflPos.Reflection.r : ι → ι
+  YangMills.RG.ReflPos.Reflection.j : ι → G → G
+  YangMills.RG.ReflPos.Reflection.P : ι → Prop
+  YangMills.RG.ReflPos.Reflection.r_invol : ∀ (e : ι), self.r (self.r e) = e
+  YangMills.RG.ReflPos.Reflection.j_meas : ∀ (e : ι), MeasureTheory.MeasurePreserving (self.j e) μ μ
+  YangMills.RG.ReflPos.Reflection.j_invol : ∀ (e : ι) (g : G), self.j e (self.j (self.r e) g) = g
+  YangMills.RG.ReflPos.Reflection.disj : ∀ (e : ι), self.P e → ¬self.P (self.r e)
+  YangMills.RG.ReflPos.Reflection.fix : ∀ (e : ι),
+      ¬self.P e → ¬self.P (self.r e) → self.r e = e ∧ ∀ (g : G), self.j e g = g
+constructor:
+  YangMills.RG.ReflPos.Reflection.mk.{u_3, u_4} {ι : Type u_3} {G : Type u_4} [MeasurableSpace G]
+    {μ : MeasureTheory.Measure G} (r : ι → ι) (j : ι → G → G) (P : ι → Prop) (r_invol : ∀ (e : ι), r (r e) = e)
+    (j_meas : ∀ (e : ι), MeasureTheory.MeasurePreserving (j e) μ μ) (j_invol : ∀ (e : ι) (g : G), j e (j (r e) g) = g)
+    (disj : ∀ (e : ι), P e → ¬P (r e)) (fix : ∀ (e : ι), ¬P e → ¬P (r e) → r e = e ∧ ∀ (g : G), j e g = g) :
+    YangMills.RG.ReflPos.Reflection ι G μ
+-- YangMills/RG/ReflectionPositivityProduct.lean
+@[reducible] def YangMills.RG.ReflPos.Reflection.P.{u_3, u_4} : {ι : Type u_3} →
+  {G : Type u_4} →
+    [inst : MeasurableSpace G] → {μ : MeasureTheory.Measure G} → YangMills.RG.ReflPos.Reflection ι G μ → ι → Prop :=
+fun ι G [MeasurableSpace G] μ self => self.3
+-- YangMills/RG/ReflectionPositivityProduct.lean
+@[reducible] def YangMills.RG.ReflPos.Reflection.r.{u_3, u_4} : {ι : Type u_3} →
+  {G : Type u_4} →
+    [inst : MeasurableSpace G] → {μ : MeasureTheory.Measure G} → YangMills.RG.ReflPos.Reflection ι G μ → ι → ι :=
+fun ι G [MeasurableSpace G] μ self => self.1
+-- YangMills/RG/ReflectionPositivityProduct.lean
+@[reducible] def YangMills.RG.ReflPos.Reflection.j.{u_3, u_4} : {ι : Type u_3} →
+  {G : Type u_4} →
+    [inst : MeasurableSpace G] → {μ : MeasureTheory.Measure G} → YangMills.RG.ReflPos.Reflection ι G μ → ι → G → G :=
+fun ι G [MeasurableSpace G] μ self => self.2
+-- YangMills/RG/ReflectionPositivityProduct.lean
+def YangMills.RG.ReflPos.Reflection.glue.{u_1, u_2} : {ι : Type u_1} →
+  {G : Type u_2} →
+    [inst : MeasurableSpace G] →
+      {μ : MeasureTheory.Measure G} → YangMills.RG.ReflPos.Reflection ι G μ → (ι → G) × (ι → G) × (ι → G) → ι → G :=
+fun {ι} {G} [MeasurableSpace G] {μ} ρ p e =>
+  if ρ.P e then p.2.1 e else if ρ.P (ρ.r e) then ρ.j e (p.2.2 (ρ.r e)) else p.1 e
+-- YangMills/RG/ReflectionPositivityProduct.lean
+theorem YangMills.RG.ReflPos.Reflection.map_glue.{u_1, u_2} {ι : Type u_1} {G : Type u_2} [Fintype ι]
+  [MeasurableSpace G] {μ : MeasureTheory.Measure G} (ρ : YangMills.RG.ReflPos.Reflection ι G μ)
+  [MeasureTheory.IsProbabilityMeasure μ] :
+  MeasureTheory.Measure.map ρ.glue
+      ((MeasureTheory.Measure.pi fun x => μ).prod
+        ((MeasureTheory.Measure.pi fun x => μ).prod (MeasureTheory.Measure.pi fun x => μ))) =
+    MeasureTheory.Measure.pi fun x => μ
+-- YangMills/RG/ReflectionPositivityProduct.lean
+def YangMills.RG.ReflPos.Reflection.Plus.{u_1, u_2, u_3} : {ι : Type u_1} →
+  {G : Type u_2} →
+    [inst : MeasurableSpace G] →
+      {μ : MeasureTheory.Measure G} → YangMills.RG.ReflPos.Reflection ι G μ → {α : Type u_3} → ((ι → G) → α) → Prop :=
+fun {ι} {G} [MeasurableSpace G] {μ} ρ {α} F => ∀ (X Y : ι → G), (∀ (e : ι), ¬ρ.P (ρ.r e) → X e = Y e) → F X = F Y
+-- YangMills/RG/ReflectionPositivityProduct.lean
+def YangMills.RG.ReflPos.Reflection.θ.{u_1, u_2} : {ι : Type u_1} →
+  {G : Type u_2} →
+    [inst : MeasurableSpace G] →
+      {μ : MeasureTheory.Measure G} → YangMills.RG.ReflPos.Reflection ι G μ → (ι → G) → ι → G :=
+fun {ι} {G} [MeasurableSpace G] {μ} ρ X e => ρ.j e (X (ρ.r e))
+-- YangMills/RG/ReflectionPositivityProduct.lean
+theorem YangMills.RG.ReflPos.Reflection.rp_nonneg.{u_1, u_2} {ι : Type u_1} {G : Type u_2} [Fintype ι]
+  [MeasurableSpace G] {μ : MeasureTheory.Measure G} (ρ : YangMills.RG.ReflPos.Reflection ι G μ)
+  [MeasureTheory.IsProbabilityMeasure μ] {F : (ι → G) → ℝ} (hm : Measurable F) (hb : ∃ K, ∀ (X : ι → G), |F X| ≤ K)
+  (hF : ρ.Plus F) : 0 ≤ ∫ (X : ι → G), F X * F (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ
+-- YangMills/RG/ReflectionPositivityProduct.lean
+theorem YangMills.RG.ReflPos.Reflection.rp_cs.{u_1, u_2} {ι : Type u_1} {G : Type u_2} [Fintype ι] [MeasurableSpace G]
+  {μ : MeasureTheory.Measure G} (ρ : YangMills.RG.ReflPos.Reflection ι G μ) [MeasureTheory.IsProbabilityMeasure μ]
+  {F H : (ι → G) → ℝ} (hFm : Measurable F) (hHm : Measurable H) (hFb : ∃ K, ∀ (X : ι → G), |F X| ≤ K)
+  (hHb : ∃ K, ∀ (X : ι → G), |H X| ≤ K) (hF : ρ.Plus F) (hH : ρ.Plus H) :
+  (∫ (X : ι → G), F X * H (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ) ^ 2 ≤
+    (∫ (X : ι → G), F X * F (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ) *
+      ∫ (X : ι → G), H X * H (ρ.θ X) ∂MeasureTheory.Measure.pi fun x => μ
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.sunHaar_inv {n : ℕ} [NeZero n] :
+  MeasureTheory.MeasurePreserving (fun g => g⁻¹) (YangMills.sunHaarProb n) (YangMills.sunHaarProb n)
+-- YangMills/RG/WilsonPlaquetteSplit.lean
+@[reducible] def YangMills.RG.Plaquette.Links : ℕ → ℕ → ℕ → Type :=
+fun d L n => YangMills.PosEdge d L → YangMills.RG.Plaquette.SU n
+-- YangMills/RG/WilsonPlaquetteSplit.lean
+def YangMills.RG.Plaquette.radius : {n : ℕ} → YangMills.RG.Plaquette.SU n → ℝ :=
+fun {n} U => ‖↑U - 1‖
+-- YangMills/RG/ConcreteGaugeRGStep.lean
+theorem YangMills.RG.instNeZeroTwoMul (M : ℕ) [NeZero M] : NeZero (2 * M)
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.pe._proof_1 {N : ℕ} (x : YangMills.FinBox 4 N) (d : Fin 4) :
+  { source := x, dir := d, sign := true }.sign = { source := x, dir := d, sign := true }.sign
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.pe : {N : ℕ} → YangMills.FinBox 4 N → Fin 4 → YangMills.PosEdge 4 N :=
+fun {N} x d => ⟨{ source := x, dir := d, sign := true }, ⋯⟩
+-- YangMills/RG/ChessboardAbstract.lean
+theorem YangMills.RG.Chessboard.cellRefl._proof_3 (L m : ℕ) (hm : m < L) (t : Fin (2 * L)) :
+  (if ↑t + 1 ≤ 2 * m then 2 * m - 1 - ↑t else 2 * L + 2 * m - 1 - ↑t) < 2 * L
+-- YangMills/RG/ChessboardAbstract.lean
+def YangMills.RG.Chessboard.cellRefl : (L m : ℕ) → m < L → Fin (2 * L) → Fin (2 * L) :=
+fun L m hm t => ⟨if ↑t + 1 ≤ 2 * m then 2 * m - 1 - ↑t else 2 * L + 2 * m - 1 - ↑t, ⋯⟩
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.siteRefl._proof_3 (L m : ℕ) (hm : m < L) (t : Fin (2 * L)) :
+  (if ↑t ≤ 2 * m then 2 * m - ↑t else 2 * L + 2 * m - ↑t) < 2 * L
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.siteRefl : (L m : ℕ) → m < L → Fin (2 * L) → Fin (2 * L) :=
+fun L m hm t => ⟨if ↑t ≤ 2 * m then 2 * m - ↑t else 2 * L + 2 * m - ↑t, ⋯⟩
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.coordRefl : (L m : ℕ) → m < L → Bool → Fin (2 * L) → Fin (2 * L) :=
+fun L m hm c t =>
+  if c = true then YangMills.RG.Chessboard.cellRefl L m hm t else YangMills.RG.BalabanCubeBridge.siteRefl L m hm t
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.reflSite : {L : ℕ} →
+  Fin 4 → (m : ℕ) → m < L → Bool → YangMills.FinBox 4 (2 * L) → YangMills.FinBox 4 (2 * L) :=
+fun {L} k m hm c x => Function.update x k (YangMills.RG.BalabanCubeBridge.coordRefl L m hm c (x k))
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.edgeRefl : {L : ℕ} →
+  Fin 4 → (m : ℕ) → m < L → YangMills.PosEdge 4 (2 * L) → YangMills.PosEdge 4 (2 * L) :=
+fun {L} k m hm e =>
+  YangMills.RG.BalabanCubeBridge.pe (YangMills.RG.BalabanCubeBridge.reflSite k m hm (decide ((↑e).dir = k)) (↑e).source)
+    (↑e).dir
+-- YangMills/RG/ChessboardAbstract.lean
+def YangMills.RG.Chessboard.inPlus : (L : ℕ) → ℕ → Fin (2 * L) → Prop :=
+fun L m t => m ≤ ↑t ∧ ↑t < m + L
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.edgePlus : {L : ℕ} → Fin 4 → ℕ → YangMills.PosEdge 4 (2 * L) → Prop :=
+fun {L} k m e =>
+  if (↑e).dir = k then YangMills.RG.Chessboard.inPlus L m ((↑e).source k)
+  else m < ↑((↑e).source k) ∧ ↑((↑e).source k) < m + L
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.torusReflection._proof_1 {L : ℕ} (k : Fin 4) (m : ℕ) (hm : m < L)
+  (e : YangMills.PosEdge 4 (2 * L)) :
+  YangMills.RG.BalabanCubeBridge.edgeRefl k m hm (YangMills.RG.BalabanCubeBridge.edgeRefl k m hm e) = e
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.torusReflection._proof_2 {L : ℕ} (n : ℕ) [NeZero n] (k : Fin 4)
+  (e : YangMills.PosEdge 4 (2 * L)) :
+  MeasureTheory.MeasurePreserving (if (↑e).dir = k then fun g => g⁻¹ else id) (YangMills.sunHaarProb n)
+    (YangMills.sunHaarProb n)
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.torusReflection._proof_3 {L : ℕ} (n : ℕ) (k : Fin 4) (m : ℕ) (hm : m < L)
+  (e : YangMills.PosEdge 4 (2 * L)) (g : YangMills.RG.Plaquette.SU n) :
+  (if (↑e).dir = k then fun g => g⁻¹ else id)
+      ((if (↑(YangMills.RG.BalabanCubeBridge.edgeRefl k m hm e)).dir = k then fun g => g⁻¹ else id) g) =
+    g
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.torusReflection._proof_4 {L : ℕ} (k : Fin 4) (m : ℕ) (hm : m < L)
+  (e : YangMills.PosEdge 4 (2 * L)) (he : YangMills.RG.BalabanCubeBridge.edgePlus k m e) :
+  ¬YangMills.RG.BalabanCubeBridge.edgePlus k m (YangMills.RG.BalabanCubeBridge.edgeRefl k m hm e)
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.torusReflection._proof_5 {L : ℕ} (n : ℕ) (k : Fin 4) (m : ℕ) (hm : m < L)
+  (e : YangMills.PosEdge 4 (2 * L)) (h1 : ¬YangMills.RG.BalabanCubeBridge.edgePlus k m e)
+  (h2 : ¬YangMills.RG.BalabanCubeBridge.edgePlus k m (YangMills.RG.BalabanCubeBridge.edgeRefl k m hm e)) :
+  YangMills.RG.BalabanCubeBridge.edgeRefl k m hm e = e ∧
+    ∀ (g : YangMills.RG.Plaquette.SU n), (if (↑e).dir = k then fun g => g⁻¹ else id) g = g
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.torusReflection : {L : ℕ} →
+  (n : ℕ) →
+    [inst : NeZero n] →
+      Fin 4 →
+        (m : ℕ) →
+          m < L →
+            YangMills.RG.ReflPos.Reflection (YangMills.PosEdge 4 (2 * L)) (YangMills.RG.Plaquette.SU n)
+              (YangMills.sunHaarProb n) :=
+fun {L} n [NeZero n] k m hm =>
+  { r := YangMills.RG.BalabanCubeBridge.edgeRefl k m hm, j := fun e => if (↑e).dir = k then fun g => g⁻¹ else id,
+    P := YangMills.RG.BalabanCubeBridge.edgePlus k m, r_invol := ⋯, j_meas := ⋯, j_invol := ⋯, disj := ⋯, fix := ⋯ }
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.plRefl._proof_1 {L : ℕ} (p : YangMills.ConcretePlaquette 4 (2 * L)) :
+  p.dir1 < p.dir2
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.plRefl : {L : ℕ} →
+  Fin 4 → (m : ℕ) → m < L → YangMills.ConcretePlaquette 4 (2 * L) → YangMills.ConcretePlaquette 4 (2 * L) :=
+fun {L} k m hm p =>
+  { site := YangMills.RG.BalabanCubeBridge.reflSite k m hm (decide (k = p.dir1 ∨ k = p.dir2)) p.site, dir1 := p.dir1,
+    dir2 := p.dir2, hlt := ⋯ }
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.radius_hol_refl {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ) (hm : m < L)
+  (X : YangMills.RG.Plaquette.Links 4 (2 * L) n) (p : YangMills.ConcretePlaquette 4 (2 * L)) :
+  YangMills.RG.Plaquette.radius
+      ((YangMills.gaugeConfigEquiv ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ X)).plaquetteHolonomy
+        p) =
+    YangMills.RG.Plaquette.radius
+      ((YangMills.gaugeConfigEquiv X).plaquetteHolonomy (YangMills.RG.BalabanCubeBridge.plRefl k m hm p))
+-- YangMills/RG/ChessboardAbstract.lean
+@[implicit_reducible] def YangMills.RG.Chessboard.instDecidablePredFinHMulNatOfNatInPlus : (L m : ℕ) →
+  DecidablePred (YangMills.RG.Chessboard.inPlus L m) :=
+fun L m x => instDecidableAnd
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.plusW._proof_1 : (1 + 1).AtLeastTwo
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.plusW : {L : ℕ} → Fin 4 → ℕ → YangMills.ConcretePlaquette 4 (2 * L) → ℝ :=
+fun {L} k m p =>
+  if k = p.dir1 ∨ k = p.dir2 then if YangMills.RG.Chessboard.inPlus L m (p.site k) then 1 else 0
+  else if m < ↑(p.site k) ∧ ↑(p.site k) < m + L then 1 else if ↑(p.site k) = m ∨ ↑(p.site k) = m + L then 1 / 2 else 0
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.plusW_add {L : ℕ} (k : Fin 4) (m : ℕ) (hm : m < L)
+  (p : YangMills.ConcretePlaquette 4 (2 * L)) :
+  YangMills.RG.BalabanCubeBridge.plusW k m p +
+      YangMills.RG.BalabanCubeBridge.plusW k m (YangMills.RG.BalabanCubeBridge.plRefl k m hm p) =
+    1
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.halfWeight._proof_1 : NeZero (3 + 1)
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.halfWeight : {L : ℕ} →
+  [NeZero L] → Fin 4 → ℕ → (n : ℕ) → [NeZero n] → ℝ → YangMills.RG.Plaquette.Links 4 (2 * L) n → ℝ :=
+fun {L} [NeZero L] k m n [NeZero n] β X =>
+  Real.exp
+    (-β *
+      ∑ p,
+        YangMills.RG.BalabanCubeBridge.plusW k m p *
+          YangMills.RG.Balaban.defect ((YangMills.gaugeConfigEquiv X).plaquetteHolonomy p))
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.density_factor {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ) (hm : m < L)
+  (β : ℝ) (X : YangMills.RG.Plaquette.Links 4 (2 * L) n) :
+  YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv X) =
+    YangMills.RG.BalabanCubeBridge.halfWeight k m n β X *
+      YangMills.RG.BalabanCubeBridge.halfWeight k m n β ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ X)
+-- YangMills/RG/WilsonPlaquetteSplit.lean
+def YangMills.RG.Plaquette.bad : {d L : ℕ} →
+  [inst : NeZero d] →
+    [inst_1 : NeZero L] →
+      (n : ℕ) → ℝ → Finset (YangMills.ConcretePlaquette d L) → Set (YangMills.RG.Plaquette.Config d L n) :=
+fun {d L} [NeZero d] [NeZero L] n δ S =>
+  {A | ∀ p ∈ S, δ ≤ YangMills.RG.Plaquette.radius (YangMills.GaugeConfig.plaquetteHolonomy A p)}
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.halfObs : {L : ℕ} →
+  [NeZero L] →
+    Fin 4 →
+      ℕ →
+        (n : ℕ) →
+          [NeZero n] →
+            ℝ → ℝ → Finset (YangMills.ConcretePlaquette 4 (2 * L)) → YangMills.RG.Plaquette.Links 4 (2 * L) n → ℝ :=
+fun {L} [NeZero L] k m n [NeZero n] β δ S X =>
+  (YangMills.RG.Plaquette.bad n δ S).indicator 1 (YangMills.gaugeConfigEquiv X) *
+    YangMills.RG.BalabanCubeBridge.halfWeight k m n β X
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.gibbs_bad_refl {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ) (hm : m < L)
+  (β δ : ℝ) (S T : Finset (YangMills.ConcretePlaquette 4 (2 * L))) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+      (YangMills.RG.Plaquette.bad n δ (S ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) T)) =
+    (∫ (X : YangMills.PosEdge 4 (2 * L) → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.BalabanCubeBridge.halfObs k m n β δ S X *
+          YangMills.RG.BalabanCubeBridge.halfObs k m n β δ T
+            ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ
+              X) ∂YangMills.RG.Plaquette.productLaw 4 (2 * L) n) /
+      ∫ (x : YangMills.PosEdge 4 (2 * L) → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.Balaban.density β (YangMills.gaugeConfigEquiv x) ∂YangMills.RG.Plaquette.productLaw 4 (2 * L) n
+-- YangMills/RG/BalabanReflection.lean
+def YangMills.RG.BalabanCubeBridge.ClosedPlus : {L : ℕ} → Fin 4 → ℕ → YangMills.ConcretePlaquette 4 (2 * L) → Prop :=
+fun {L} k m p =>
+  if k = p.dir1 ∨ k = p.dir2 then YangMills.RG.Chessboard.inPlus L m (p.site k)
+  else m ≤ ↑(p.site k) ∧ ↑(p.site k) ≤ m + L
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.wilson_reflection_positive {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ)
+  (hm : m < L) (β δ : ℝ) (S : Finset (YangMills.ConcretePlaquette 4 (2 * L)))
+  (hS : ∀ p ∈ S, YangMills.RG.BalabanCubeBridge.ClosedPlus k m p) :
+  0 ≤
+    ∫ (X : YangMills.PosEdge 4 (2 * L) → ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+      YangMills.RG.BalabanCubeBridge.halfObs k m n β δ S X *
+        YangMills.RG.BalabanCubeBridge.halfObs k m n β δ S
+          ((YangMills.RG.BalabanCubeBridge.torusReflection n k m hm).θ X) ∂YangMills.RG.Plaquette.productLaw 4 (2 * L) n
+-- YangMills/RG/BalabanReflection.lean
+theorem YangMills.RG.BalabanCubeBridge.gibbs_reflection_cs {L n : ℕ} [NeZero L] [NeZero n] (k : Fin 4) (m : ℕ)
+  (hm : m < L) (β δ : ℝ) (S T : Finset (YangMills.ConcretePlaquette 4 (2 * L)))
+  (hS : ∀ p ∈ S, YangMills.RG.BalabanCubeBridge.ClosedPlus k m p)
+  (hT : ∀ p ∈ T, YangMills.RG.BalabanCubeBridge.ClosedPlus k m p) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+        (YangMills.RG.Plaquette.bad n δ (S ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) T)) ^
+      2 ≤
+    (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+        (YangMills.RG.Plaquette.bad n δ (S ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) S)) *
+      (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+        (YangMills.RG.Plaquette.bad n δ (T ∪ Finset.image (YangMills.RG.BalabanCubeBridge.plRefl k m hm) T))
+-- YangMills/RG/ChessboardAbstract.lean
+def YangMills.RG.Chessboard.reflPlus.{u_1} : {L : ℕ} →
+  {V : Type u_1} → (V → V) → (m : ℕ) → m < L → (Fin (2 * L) → V) → Fin (2 * L) → V :=
+fun {L} {V} ι m hm σ t =>
+  if YangMills.RG.Chessboard.inPlus L m t then σ t else ι (σ (YangMills.RG.Chessboard.cellRefl L m hm t))
+-- YangMills/RG/ChessboardAbstract.lean
+def YangMills.RG.Chessboard.reflMinus.{u_1} : {L : ℕ} →
+  {V : Type u_1} → (V → V) → (m : ℕ) → m < L → (Fin (2 * L) → V) → Fin (2 * L) → V :=
+fun {L} {V} ι m hm σ t =>
+  if YangMills.RG.Chessboard.inPlus L m t then ι (σ (YangMills.RG.Chessboard.cellRefl L m hm t)) else σ t
+-- YangMills/RG/ChessboardAbstract.lean
+def YangMills.RG.Chessboard.diss.{u_1} : {L : ℕ} → {V : Type u_1} → (V → V) → Fin (2 * L) → V → Fin (2 * L) → V :=
+fun {L} {V} ι t v s => if (↑s + ↑t) % 2 = 0 then v else ι v
+-- YangMills/RG/ChessboardAbstract.lean
+theorem YangMills.RG.Chessboard.chessboard.{u_1} {L : ℕ} {V : Type u_1} [Fintype V] (hL : 0 < L) {ι : V → V}
+  (hι : Function.Involutive ι) (φ : (Fin (2 * L) → V) → ℝ) (h0 : ∀ (σ : Fin (2 * L) → V), 0 ≤ φ σ)
+  (hCS :
+    ∀ (m : ℕ) (hm : m < L) (σ : Fin (2 * L) → V),
+      φ σ ^ 2 ≤ φ (YangMills.RG.Chessboard.reflPlus ι m hm σ) * φ (YangMills.RG.Chessboard.reflMinus ι m hm σ))
+  (σ : Fin (2 * L) → V) : φ σ ≤ ∏ t, φ (YangMills.RG.Chessboard.diss ι t (σ t)) ^ (↑(2 * L))⁻¹
+-- YangMills/RG/BlockMapMonotonicity.lean
+@[reducible] def YangMills.RG.BlockMono.Plane : ℕ → Type :=
+fun d => { ij // ij.1 < ij.2 }
+-- YangMills/RG/BalabanChessboardProof.lean
+@[reducible] def YangMills.RG.BalabanCubeBridge.Cell : ℕ → Type :=
+fun L => Finset (YangMills.FinBox 4 (2 * L)) × Finset (YangMills.FinBox 4 (2 * L))
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.planeProb._proof_1 : NeZero (3 + 1)
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.siteFaces._proof_1 (π : YangMills.RG.BlockMono.Plane 4) : (↑π).1 < (↑π).2
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.siteFaces : {L : ℕ} →
+  YangMills.RG.BlockMono.Plane 4 →
+    Finset (YangMills.FinBox 4 (2 * L)) → Finset (YangMills.ConcretePlaquette 4 (2 * L)) :=
+fun {L} π S => Finset.image (fun x => { site := x, dir1 := (↑π).1, dir2 := (↑π).2, hlt := ⋯ }) S
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.planeProb : {L : ℕ} →
+  [NeZero L] →
+    (n : ℕ) → [NeZero n] → ℝ → ℝ → YangMills.RG.BlockMono.Plane 4 → Finset (YangMills.FinBox 4 (2 * L)) → ℝ :=
+fun {L} [NeZero L] n [NeZero n] β δ π S =>
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real
+    (YangMills.RG.Plaquette.bad n δ (YangMills.RG.BalabanCubeBridge.siteFaces π S))
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.fz._proof_2 (L : ℕ) [NeZero L] : 0 < 2 * L
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.fz : (L : ℕ) → [NeZero L] → Fin (2 * L) :=
+fun L [NeZero L] => ⟨0, ⋯⟩
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.nrm : {L : ℕ} →
+  [NeZero L] → Fin 4 → YangMills.FinBox 4 (2 * L) → YangMills.FinBox 4 (2 * L) :=
+fun {L} [NeZero L] k x => Function.update x k (YangMills.RG.BalabanCubeBridge.fz L)
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.prd._proof_3 {L : ℕ} (t : Fin (2 * L)) :
+  (if ↑t = 0 then 2 * L - 1 else ↑t - 1) < 2 * L
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.prd : {L : ℕ} → Fin (2 * L) → Fin (2 * L) :=
+fun {L} t => ⟨if ↑t = 0 then 2 * L - 1 else ↑t - 1, ⋯⟩
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.realize : {L : ℕ} →
+  [NeZero L] →
+    Bool → Fin 4 → (Fin (2 * L) → YangMills.RG.BalabanCubeBridge.Cell L) → Finset (YangMills.FinBox 4 (2 * L)) :=
+fun {L} [NeZero L] c k σ =>
+  {x |
+    YangMills.RG.BalabanCubeBridge.nrm k x ∈ (σ (x k)).1 ∨
+      c = false ∧ YangMills.RG.BalabanCubeBridge.nrm k x ∈ (σ (YangMills.RG.BalabanCubeBridge.prd (x k))).2}
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.cellDir : YangMills.RG.BlockMono.Plane 4 → Fin 4 → Bool :=
+fun π k => decide (k = (↑π).1 ∨ k = (↑π).2)
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.swapι : {L : ℕ} →
+  Bool → YangMills.RG.BalabanCubeBridge.Cell L → YangMills.RG.BalabanCubeBridge.Cell L :=
+fun {L} c => if c = true then id else Prod.swap
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.pattern_cs {L n : ℕ} [NeZero L] [NeZero n] (β δ : ℝ)
+  (π : YangMills.RG.BlockMono.Plane 4) (k : Fin 4) (m : ℕ) (hm : m < L)
+  (σ : Fin (2 * L) → YangMills.RG.BalabanCubeBridge.Cell L) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+        (YangMills.RG.BalabanCubeBridge.realize (YangMills.RG.BalabanCubeBridge.cellDir π k) k σ) ^
+      2 ≤
+    YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+        (YangMills.RG.BalabanCubeBridge.realize (YangMills.RG.BalabanCubeBridge.cellDir π k) k
+          (YangMills.RG.Chessboard.reflPlus
+            (YangMills.RG.BalabanCubeBridge.swapι (YangMills.RG.BalabanCubeBridge.cellDir π k)) m hm σ)) *
+      YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+        (YangMills.RG.BalabanCubeBridge.realize (YangMills.RG.BalabanCubeBridge.cellDir π k) k
+          (YangMills.RG.Chessboard.reflMinus
+            (YangMills.RG.BalabanCubeBridge.swapι (YangMills.RG.BalabanCubeBridge.cellDir π k)) m hm σ))
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.sliceCell : {L : ℕ} →
+  [NeZero L] → Fin 4 → Finset (YangMills.FinBox 4 (2 * L)) → Fin (2 * L) → YangMills.RG.BalabanCubeBridge.Cell L :=
+fun {L} [NeZero L] k S t => (Finset.image (YangMills.RG.BalabanCubeBridge.nrm k) ({x ∈ S | x k = t}), ∅)
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.spread : {L : ℕ} →
+  Bool → Fin 4 → Fin (2 * L) → Finset (YangMills.FinBox 4 (2 * L)) → Finset (YangMills.FinBox 4 (2 * L)) :=
+fun {L} c k t S => {x | Function.update x k t ∈ S ∧ (c = true ∨ ↑(x k) % 2 = ↑t % 2)}
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.realize_diss {L : ℕ} [NeZero L] (c : Bool) (k : Fin 4)
+  (S : Finset (YangMills.FinBox 4 (2 * L))) (t : Fin (2 * L)) :
+  YangMills.RG.BalabanCubeBridge.realize c k
+      (YangMills.RG.Chessboard.diss (YangMills.RG.BalabanCubeBridge.swapι c) t
+        (YangMills.RG.BalabanCubeBridge.sliceCell k S t)) =
+    YangMills.RG.BalabanCubeBridge.spread c k t S
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.chess_dir {L n : ℕ} [NeZero L] [NeZero n] (β δ : ℝ)
+  (π : YangMills.RG.BlockMono.Plane 4) (k : Fin 4) (S : Finset (YangMills.FinBox 4 (2 * L))) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π S ≤
+    ∏ t,
+      YangMills.RG.BalabanCubeBridge.planeProb n β δ π
+          (YangMills.RG.BalabanCubeBridge.spread (YangMills.RG.BalabanCubeBridge.cellDir π k) k t S) ^
+        (↑(2 * L))⁻¹
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.parityClass : {L : ℕ} →
+  YangMills.RG.BlockMono.Plane 4 → YangMills.FinBox 4 (2 * L) → Finset (YangMills.FinBox 4 (2 * L)) :=
+fun {L} π τ => {x | ∀ (k : Fin 4), YangMills.RG.BalabanCubeBridge.cellDir π k = true ∨ ↑(x k) % 2 = ↑(τ k) % 2}
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.chessboard_plane {L n : ℕ} [NeZero L] [NeZero n] (β δ : ℝ)
+  (π : YangMills.RG.BlockMono.Plane 4) (S : Finset (YangMills.FinBox 4 (2 * L))) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π S ≤
+    ∏ x ∈ S,
+      YangMills.RG.BalabanCubeBridge.planeProb n β δ π (YangMills.RG.BalabanCubeBridge.parityClass π x) ^
+        (↑(2 * L) ^ 4)⁻¹
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.card_parityClass {L : ℕ} (π : YangMills.RG.BlockMono.Plane 4)
+  (τ : YangMills.FinBox 4 (2 * L)) : (YangMills.RG.BalabanCubeBridge.parityClass π τ).card = 4 * L ^ 4
+-- YangMills/RG/WilsonPlaquetteSplit.lean
+def YangMills.RG.Plaquette.ball : (n : ℕ) → ℝ → Set (YangMills.RG.Plaquette.SU n) :=
+fun n δ => {U | YangMills.RG.Plaquette.radius U < δ}
+-- YangMills/RG/WilsonPlaquetteSplit.lean
+def YangMills.RG.Plaquette.ballMass : (n : ℕ) → [NeZero n] → ℝ → ℝ :=
+fun n [NeZero n] δ => (YangMills.sunHaarProb n).real (YangMills.RG.Plaquette.ball n δ)
+-- YangMills/RG/BalabanHaar.lean
+theorem YangMills.RG.Balaban.mesh._proof_1 : (1 + 1).AtLeastTwo
+-- YangMills/RG/BalabanHaar.lean
+def YangMills.RG.Balaban.mesh : ℕ → ℝ → ℕ :=
+fun n ρ => ⌊2 * ↑n / ρ⌋₊ + 1
+-- YangMills/RG/BalabanHaar.lean
+def YangMills.RG.Balaban.entropy : ℕ → ℝ → ℝ :=
+fun n ρ => 2 * ↑n ^ 2 * Real.log (2 * ↑(YangMills.RG.Balaban.mesh n ρ) + 1)
+-- YangMills/RG/BalabanHaar.lean
+theorem YangMills.RG.Balaban.haar_entropy (n : ℕ) [NeZero n] {ρ : ℝ} (hr : 0 < ρ) :
+  -Real.log (YangMills.RG.Plaquette.ballMass n ρ) ≤ YangMills.RG.Balaban.entropy n ρ
+-- YangMills/RG/BalabanPeierls.lean
+theorem YangMills.RG.Balaban.threshold._proof_1 : (7 + 1).AtLeastTwo
+-- YangMills/RG/BalabanPeierls.lean
+def YangMills.RG.Balaban.bonds : ℕ → ℝ :=
+fun L => ↑(Fintype.card (YangMills.PosEdge 4 L))
+-- YangMills/RG/BalabanPeierls.lean
+theorem YangMills.RG.Balaban.comparisonRadius._proof_1 : (31 + 1).AtLeastTwo
+-- YangMills/RG/BalabanPeierls.lean
+def YangMills.RG.Balaban.faces : ℕ → ℝ :=
+fun L => ↑(Fintype.card (YangMills.ConcretePlaquette 4 L))
+-- YangMills/RG/BalabanPeierls.lean
+def YangMills.RG.Balaban.comparisonRadius : ℕ → ℕ → ℝ → ℝ :=
+fun L m δ => √(↑m * δ ^ 2 / (32 * (YangMills.RG.Balaban.faces L + 1)))
+-- YangMills/RG/BalabanPeierls.lean
+def YangMills.RG.Balaban.threshold : ℕ → ℕ → ℕ → ℝ → ℝ :=
+fun L n m δ =>
+  8 * ↑n *
+      (YangMills.RG.Balaban.bonds L * YangMills.RG.Balaban.entropy n (YangMills.RG.Balaban.comparisonRadius L m δ)) /
+    (↑m * δ ^ 2)
+-- YangMills/RG/BalabanPeierls.lean
+def YangMills.RG.Balaban.penalty : ℕ → ℕ → ℝ → ℝ → ℝ :=
+fun n m β δ => Real.exp (-β * δ ^ 2 * ↑m / (8 * ↑n))
+-- YangMills/RG/BalabanPeierls.lean
+theorem YangMills.RG.Balaban.peierls_faces {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ}
+  (S : Finset (YangMills.ConcretePlaquette 4 L)) (hs : S.Nonempty) (hd : 0 < δ) (hb : 0 ≤ β)
+  (ht : YangMills.RG.Balaban.threshold L n S.card δ ≤ β) :
+  (YangMills.RG.Balaban.gibbs L n β).real (YangMills.RG.Plaquette.bad n δ S) ≤ YangMills.RG.Balaban.penalty n S.card β δ
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.threshold_parity_le {L n : ℕ} [NeZero L] {δ : ℝ} (hd : 0 < δ) :
+  YangMills.RG.Balaban.threshold (2 * L) n (4 * L ^ 4) δ ≤ 128 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √776)
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.uniform_peierls_plane {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ)
+  (hb : 0 ≤ β) (ht : YangMills.RG.Balaban.threshold (2 * L) n (4 * L ^ 4) δ ≤ β) (π : YangMills.RG.BlockMono.Plane 4)
+  (S : Finset (YangMills.FinBox 4 (2 * L))) :
+  YangMills.RG.BalabanCubeBridge.planeProb n β δ π S ≤ Real.exp (-β * δ ^ 2 * ↑S.card / (32 * ↑n))
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.uniform_peierls_faces {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ)
+  (hb : 0 ≤ β) (hβ : 128 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √776) ≤ β)
+  (S : Finset (YangMills.ConcretePlaquette 4 (2 * L))) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Plaquette.bad n δ S) ≤
+    Real.exp (-β * δ ^ 2 * ↑S.card / (192 * ↑n))
+-- YangMills/RG/BalabanTree.lean
+theorem YangMills.RG.Balaban.base._proof_2 {L : ℕ} (x : YangMills.FinBox 4 (2 * L)) (i : Fin 4) : ↑(x i) / 2 < L
+-- YangMills/RG/BalabanTree.lean
+def YangMills.RG.Balaban.base : {L : ℕ} → YangMills.FinBox 4 (2 * L) → YangMills.FinBox 4 L :=
+fun {L} x i => ⟨↑(x i) / 2, ⋯⟩
+-- YangMills/RG/BalabanChessboard.lean
+@[reducible] def YangMills.RG.BalabanCubeBridge.FacesAt : {L : ℕ} → YangMills.FinBox 4 L → Type :=
+fun {L} y => { p // YangMills.RG.Balaban.base p.site = y }
+-- YangMills/RG/BalabanChessboard.lean
+@[reducible] def YangMills.RG.BalabanCubeBridge.Selection : {L : ℕ} → Finset (YangMills.FinBox 4 L) → Type :=
+fun {L} B => (y : ↥B) → YangMills.RG.BalabanCubeBridge.FacesAt ↑y
+-- YangMills/RG/BalabanChessboard.lean
+theorem YangMills.RG.BalabanCubeBridge.card_selections {L : ℕ} (B : Finset (YangMills.FinBox 4 L)) :
+  Fintype.card (YangMills.RG.BalabanCubeBridge.Selection B) = 96 ^ B.card
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.parityThreshold._proof_1 : (127 + 1).AtLeastTwo
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.parityThreshold._proof_2 : (775 + 1).AtLeastTwo
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.parityThreshold._proof_3 : (383 + 1).AtLeastTwo
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.parityThreshold._proof_4 : (95 + 1).AtLeastTwo
+-- YangMills/RG/BalabanChessboardProof.lean
+def YangMills.RG.BalabanCubeBridge.parityThreshold : ℕ → ℝ → ℝ :=
+fun n δ => max (128 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √776)) (384 * ↑n * Real.log 96 / δ ^ 2)
+-- YangMills/RG/BalabanSplit.lean
+theorem YangMills.RG.Balaban.Good._proof_1 : NeZero (3 + 1)
+-- YangMills/RG/BalabanSplit.lean
+def YangMills.RG.Balaban.largeFaces : {L n : ℕ} →
+  [inst : NeZero L] → YangMills.RG.Plaquette.Config 4 (2 * L) n → ℝ → Finset (YangMills.ConcretePlaquette 4 (2 * L)) :=
+fun {L n} [NeZero L] A δ => {p | δ < YangMills.RG.Plaquette.radius (YangMills.GaugeConfig.plaquetteHolonomy A p)}
+-- YangMills/RG/BalabanSplit.lean
+def YangMills.RG.Balaban.blocks : {L n : ℕ} →
+  [inst : NeZero L] → YangMills.RG.Plaquette.Config 4 (2 * L) n → ℝ → Finset (YangMills.FinBox 4 L) :=
+fun {L n} [NeZero L] A δ =>
+  Finset.image (fun p => YangMills.RG.Balaban.base p.site) (YangMills.RG.Balaban.largeFaces A δ)
+-- YangMills/RG/BalabanSplit.lean
+def YangMills.RG.Balaban.contains : {L : ℕ} →
+  [inst : NeZero L] → (n : ℕ) → ℝ → Finset (YangMills.FinBox 4 L) → Set (YangMills.RG.Plaquette.Config 4 (2 * L) n) :=
+fun {L} [NeZero L] n δ B => {A | B ⊆ YangMills.RG.Balaban.blocks A δ}
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.uniform_peierls {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ)
+  (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.parityThreshold n δ ≤ β) (B : Finset (YangMills.FinBox 4 L)) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Balaban.contains n δ B) ≤
+    Real.exp (-β * δ ^ 2 * ↑B.card / (384 * ↑n))
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.expected_blocks_le_uniform {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ} (hd : 0 < δ)
+  (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.parityThreshold n δ ≤ β) :
+  ∫ (A : YangMills.GaugeConfig 4 (2 * L) ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+      ↑(YangMills.RG.Balaban.blocks A δ).card ∂YangMills.RG.Balaban.gibbs (2 * L) n β ≤
+    ↑L ^ 4 * Real.exp (-β * δ ^ 2 / (384 * ↑n))
+-- YangMills/RG/BalabanSplit.lean
+def YangMills.RG.Balaban.Good : {L n : ℕ} →
+  [inst : NeZero L] → YangMills.RG.Plaquette.Config 4 (2 * L) n → ℝ → YangMills.FinBox 4 L → Prop :=
+fun {L n} [NeZero L] A δ y =>
+  ∀ (p : YangMills.ConcretePlaquette 4 (2 * L)),
+    YangMills.RG.Balaban.base p.site = y →
+      YangMills.RG.Plaquette.radius (YangMills.GaugeConfig.plaquetteHolonomy A p) ≤ δ
+-- YangMills/RG/ConcreteGaugeRGStep.lean
+theorem YangMills.RG.coarseSiteEmbed._proof_2 {d M : ℕ} (y : YangMills.FinBox d M) (j : Fin d) : 2 * ↑(y j) < 2 * M
+-- YangMills/RG/ConcreteGaugeRGStep.lean
+def YangMills.RG.coarseSiteEmbed : {d M : ℕ} → YangMills.FinBox d M → YangMills.FinBox d (2 * M) :=
+fun {d M} y j => ⟨2 * ↑(y j), ⋯⟩
+-- YangMills/RG/ConcreteGaugeRGStep.lean
+def YangMills.RG.fineEdgeA : {d M : ℕ} → YangMills.FinBox d M → Fin d → YangMills.ConcreteEdge d (2 * M) :=
+fun {d M} y i => { source := YangMills.RG.coarseSiteEmbed y, dir := i, sign := true }
+-- YangMills/RG/ConcreteGaugeRGStep.lean
+def YangMills.RG.fineEdgeB : {d M : ℕ} → [NeZero M] → YangMills.FinBox d M → Fin d → YangMills.ConcreteEdge d (2 * M) :=
+fun {d M} [NeZero M] y i => { source := (YangMills.RG.coarseSiteEmbed y).shift i, dir := i, sign := true }
+-- YangMills/RG/ConcreteGaugeRGStep.lean
+def YangMills.RG.blockMap.{u_1} : {d : ℕ} →
+  [inst : NeZero d] →
+    {G : Type u_1} →
+      [inst_1 : Group G] →
+        (M : ℕ) → [inst_2 : NeZero M] → YangMills.GaugeConfig d (2 * M) G → YangMills.GaugeConfig d M G :=
+fun {d} [NeZero d] {G} [Group G] M [NeZero M] A =>
+  YangMills.gaugeConfigEquiv fun e =>
+    A.toFun (YangMills.RG.fineEdgeA (↑e).source (↑e).dir) * A.toFun (YangMills.RG.fineEdgeB (↑e).source (↑e).dir)
+-- YangMills/RG/BalabanCoarse.lean
+theorem YangMills.RG.Balaban.coarse_face_of_good {L n : ℕ} [NeZero L] [NeZero n] {δ : ℝ}
+  {A : YangMills.RG.Plaquette.Config 4 (2 * L) n} (p : YangMills.ConcretePlaquette 4 L)
+  (h : YangMills.RG.Balaban.Good A δ p.site) :
+  YangMills.RG.Plaquette.radius ((YangMills.RG.blockMap L A).plaquetteHolonomy p) ≤ 4 * δ
+-- YangMills/RG/BalabanLatticeCube.lean
+@[reducible] def YangMills.RG.BalabanCubeBridge.ConcreteCube : ℕ → Type :=
+fun N => YangMills.FinBox 4 N × Fin 4
+-- YangMills/RG/BalabanLatticeCube.lean
+theorem YangMills.RG.BalabanCubeBridge.lk._proof_1 : NeZero (3 + 1)
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.M : Type → Type :=
+fun ι => Matrix ι ι ℂ
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.G : (ι : Type) → [Fintype ι] → [DecidableEq ι] → Type :=
+fun ι [Fintype ι] [DecidableEq ι] => ↥(unitary (Sun.M ι))
+-- YangMills/RG/Sun/Cube.lean
+constructor Sun.Cube.mk : {ι : Type} →
+  [inst : Fintype ι] →
+    [inst_1 : DecidableEq ι] →
+      Sun.G ι →
+        Sun.G ι →
+          Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.Cube ι
+-- YangMills/RG/Sun/Cube.lean
+structure Sun.Cube (ι : Type) [Fintype ι] [DecidableEq ι] : Type
+number of parameters: 3
+fields:
+  Sun.Cube.U01 : Sun.G ι
+  Sun.Cube.U02 : Sun.G ι
+  Sun.Cube.U04 : Sun.G ι
+  Sun.Cube.U13 : Sun.G ι
+  Sun.Cube.U15 : Sun.G ι
+  Sun.Cube.U23 : Sun.G ι
+  Sun.Cube.U26 : Sun.G ι
+  Sun.Cube.U45 : Sun.G ι
+  Sun.Cube.U46 : Sun.G ι
+  Sun.Cube.U37 : Sun.G ι
+  Sun.Cube.U57 : Sun.G ι
+  Sun.Cube.U67 : Sun.G ι
+constructor:
+  Sun.Cube.mk {ι : Type} [Fintype ι] [DecidableEq ι] (U01 U02 U04 U13 U15 U23 U26 U45 U46 U37 U57 U67 : Sun.G ι) :
+    Sun.Cube ι
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.dim : (ι : Type) → [Fintype ι] → ℝ :=
+fun ι [Fintype ι] => ↑(Fintype.card ι)
+-- YangMills/RG/Sun/Basic.lean
+def Sun.tr : {ι : Type} → [Fintype ι] → Sun.M ι → ℝ :=
+fun {ι} [Fintype ι] a => (Matrix.trace a).re
+-- YangMills/RG/Sun/Cube.lean
+def Sun.action : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.G ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] x => Sun.dim ι - Sun.tr ↑x
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U02 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.2
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U26 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.7
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U46 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.9
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U04 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.3
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U15 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.5
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U57 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.11
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U37 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.10
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U13 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.4
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U45 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.8
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U01 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.1
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U23 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.6
+-- YangMills/RG/Sun/Cube.lean
+@[reducible] def Sun.Cube.U67 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.12
+-- YangMills/RG/Sun/Cube.lean
+def Sun.Cube.Sf : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] U =>
+  Sun.action (U.U02 * U.U26 * U.U46⁻¹ * U.U04⁻¹) + Sun.action (U.U15 * U.U57 * U.U37⁻¹ * U.U13⁻¹) +
+          Sun.action (U.U04 * U.U45 * U.U15⁻¹ * U.U01⁻¹) +
+        Sun.action (U.U23 * U.U37 * U.U67⁻¹ * U.U26⁻¹) +
+      Sun.action (U.U01 * U.U13 * U.U23⁻¹ * U.U02⁻¹) +
+    Sun.action (U.U46 * U.U67 * U.U57⁻¹ * U.U45⁻¹)
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.ConcreteCube.ax : {N : ℕ} →
+  YangMills.RG.BalabanCubeBridge.ConcreteCube N → Fin 3 → Fin 4 :=
+fun {N} Q r => Q.2.succAbove r
+-- YangMills/RG/BalabanLatticeCube.lean
+theorem YangMills.RG.BalabanCubeBridge.cubeBlocks._proof_1 : NeZero (2 + 1)
+-- YangMills/RG/BlockMapMonotonicity.lean
+theorem YangMills.RG.BlockMono.suToU._proof_1 (N_c : ℕ) (g : ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ)) :
+  ↑g ∈ Matrix.unitaryGroup (Fin N_c) ℂ
+-- YangMills/RG/BlockMapMonotonicity.lean
+theorem YangMills.RG.BlockMono.suToU._proof_2 (N_c : ℕ) : ↑1 ∈ Matrix.unitaryGroup (Fin N_c) ℂ
+-- YangMills/RG/BlockMapMonotonicity.lean
+theorem YangMills.RG.BlockMono.suToU._proof_3 (N_c : ℕ) : ⟨↑1, ⋯⟩ = ⟨↑1, ⋯⟩
+-- YangMills/RG/BlockMapMonotonicity.lean
+theorem YangMills.RG.BlockMono.suToU._proof_4 (N_c : ℕ) (x✝ x✝¹ : ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ)) :
+  ↑(x✝ * x✝¹) ∈ Matrix.unitaryGroup (Fin N_c) ℂ
+-- YangMills/RG/BlockMapMonotonicity.lean
+theorem YangMills.RG.BlockMono.suToU._proof_5 (N_c : ℕ) (x✝ x✝¹ : ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ)) :
+  ⟨↑(x✝ * x✝¹), ⋯⟩ = ⟨↑(x✝ * x✝¹), ⋯⟩
+-- YangMills/RG/BlockMapMonotonicity.lean
+def YangMills.RG.BlockMono.suToU : (N_c : ℕ) →
+  ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ) →* ↥(Matrix.unitaryGroup (Fin N_c) ℂ) :=
+fun N_c => { toFun := fun g => ⟨↑g, ⋯⟩, map_one' := ⋯, map_mul' := ⋯ }
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.lk : {N n : ℕ} →
+  [inst : NeZero N] → [NeZero n] → YangMills.RG.Plaquette.Config 4 N n → YangMills.FinBox 4 N → Fin 4 → Sun.G (Fin n) :=
+fun {N n} [NeZero N] [NeZero n] A x i =>
+  (YangMills.RG.BlockMono.suToU n) (A.toFun { source := x, dir := i, sign := true })
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.latticeCube : {N n : ℕ} →
+  [inst : NeZero N] →
+    [NeZero n] →
+      YangMills.RG.Plaquette.Config 4 N n → YangMills.RG.BalabanCubeBridge.ConcreteCube N → Sun.Cube (Fin n) :=
+fun {N n} [NeZero N] [NeZero n] A Q =>
+  have x := Q.1;
+  have a := Q.ax 0;
+  have b := Q.ax 1;
+  have c := Q.ax 2;
+  { U01 := YangMills.RG.BalabanCubeBridge.lk A x c, U02 := YangMills.RG.BalabanCubeBridge.lk A x b,
+    U04 := YangMills.RG.BalabanCubeBridge.lk A x a, U13 := YangMills.RG.BalabanCubeBridge.lk A (x.shift c) b,
+    U15 := YangMills.RG.BalabanCubeBridge.lk A (x.shift c) a, U23 := YangMills.RG.BalabanCubeBridge.lk A (x.shift b) c,
+    U26 := YangMills.RG.BalabanCubeBridge.lk A (x.shift b) a, U45 := YangMills.RG.BalabanCubeBridge.lk A (x.shift a) c,
+    U46 := YangMills.RG.BalabanCubeBridge.lk A (x.shift a) b,
+    U37 := YangMills.RG.BalabanCubeBridge.lk A ((x.shift b).shift c) a,
+    U57 := YangMills.RG.BalabanCubeBridge.lk A ((x.shift a).shift c) b,
+    U67 := YangMills.RG.BalabanCubeBridge.lk A ((x.shift a).shift b) c }
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.cubeFaceCost : {N n : ℕ} →
+  [inst : NeZero N] →
+    [NeZero n] → YangMills.RG.Plaquette.Config 4 N n → YangMills.RG.BalabanCubeBridge.ConcreteCube N → ℝ :=
+fun {N n} [NeZero N] [NeZero n] A Q => (YangMills.RG.BalabanCubeBridge.latticeCube A Q).Sf / ↑n
+-- YangMills/RG/BlockMapMonotonicity.lean
+def YangMills.RG.BlockMono.plaquetteCost : (N_c : ℕ) → ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ) → ℝ :=
+fun N_c g => 1 - (↑g).trace.re / ↑N_c
+-- YangMills/RG/BlockMapMonotonicity.lean
+def YangMills.RG.BlockMono.totalWilsonCost : (N_c : ℕ) →
+  {d N : ℕ} →
+    [inst : NeZero d] → [inst_1 : NeZero N] → YangMills.GaugeConfig d N ↥(Matrix.specialUnitaryGroup (Fin N_c) ℂ) → ℝ :=
+fun N_c {d N} [NeZero d] [NeZero N] U => YangMills.wilsonAction (YangMills.RG.BlockMono.plaquetteCost N_c) U
+-- YangMills/RG/BalabanLatticeCube.lean
+theorem YangMills.RG.BalabanCubeBridge.sum_cubeFaceCost_eq {N n : ℕ} [NeZero N] [NeZero n]
+  (A : YangMills.RG.Plaquette.Config 4 N n) :
+  ∑ Q, YangMills.RG.BalabanCubeBridge.cubeFaceCost A Q = 4 * YangMills.RG.BlockMono.totalWilsonCost n A
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.cubeBlocks : {L : ℕ} →
+  [NeZero L] → YangMills.RG.BalabanCubeBridge.ConcreteCube L → Finset (YangMills.FinBox 4 L) :=
+fun {L} [NeZero L] Q => {Q.1, Q.1.shift (Q.ax 0), Q.1.shift (Q.ax 1), Q.1.shift (Q.ax 2)}
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.badCubes : {L : ℕ} →
+  [NeZero L] → Finset (YangMills.FinBox 4 L) → Finset (YangMills.RG.BalabanCubeBridge.ConcreteCube L) :=
+fun {L} [NeZero L] B => {Q | ¬Disjoint (YangMills.RG.BalabanCubeBridge.cubeBlocks Q) B}
+-- YangMills/RG/BalabanLatticeCube.lean
+theorem YangMills.RG.BalabanCubeBridge.badCubes_card_le {N : ℕ} [NeZero N] (B : Finset (YangMills.FinBox 4 N)) :
+  (YangMills.RG.BalabanCubeBridge.badCubes B).card ≤ 16 * B.card
+-- YangMills/RG/Sun/Cube.lean
+def Sun.Cube.Sh : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Cube ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] U =>
+  Sun.action (U.U04 * U.U46 * U.U67 * U.U37⁻¹ * U.U13⁻¹ * U.U01⁻¹) +
+        Sun.action (U.U02 * U.U26 * U.U67 * U.U57⁻¹ * U.U15⁻¹ * U.U01⁻¹) +
+      Sun.action (U.U04 * U.U45 * U.U57 * U.U37⁻¹ * U.U23⁻¹ * U.U02⁻¹) +
+    Sun.action (U.U46 * U.U26⁻¹ * U.U23 * U.U13⁻¹ * U.U15 * U.U45⁻¹)
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.cubeEqCost : {N n : ℕ} →
+  [inst : NeZero N] →
+    [NeZero n] → YangMills.RG.Plaquette.Config 4 N n → YangMills.RG.BalabanCubeBridge.ConcreteCube N → ℝ :=
+fun {N n} [NeZero N] [NeZero n] A Q => (YangMills.RG.BalabanCubeBridge.latticeCube A Q).Sh / ↑n
+-- YangMills/RG/Sun/Polygon.lean
+theorem Sun.beta._proof_1 : (2 + 1).AtLeastTwo
+-- YangMills/RG/Sun/Polygon.lean
+def Sun.beta : ℝ → ℝ :=
+fun n => (n ^ 2 - 3 * n + 3) / (n * (n - 1))
+-- YangMills/RG/BalabanCubeBounds.lean
+theorem YangMills.RG.BalabanCubeBridge.good_coarseCube_shadow_le {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n) {δ : ℝ}
+  (hd : 0 ≤ δ) (A : YangMills.RG.Plaquette.Config 4 (2 * L) n) (Q : YangMills.RG.BalabanCubeBridge.ConcreteCube L)
+  (hQ : Q ∉ YangMills.RG.BalabanCubeBridge.badCubes (YangMills.RG.Balaban.blocks A δ)) :
+  YangMills.RG.BalabanCubeBridge.cubeEqCost (YangMills.RG.blockMap L A) Q -
+      2 * YangMills.RG.BalabanCubeBridge.cubeFaceCost (YangMills.RG.blockMap L A) Q ≤
+    8 / 3 * √(Sun.beta ↑n) * δ * YangMills.RG.BalabanCubeBridge.cubeFaceCost (YangMills.RG.blockMap L A) Q
+-- YangMills/RG/BalabanLatticeCube.lean
+theorem YangMills.RG.BalabanCubeBridge.cubeExcessCeiling._proof_1 : (1 + 1).AtLeastTwo
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.cubeExcessCeiling : ℕ → ℝ :=
+fun n => if Even n then 2 else 1 + Real.cos (Real.pi / ↑n)
+-- YangMills/RG/BalabanCubeBounds.lean
+theorem YangMills.RG.BalabanCubeBridge.cubeShadow_le_ceiling {N n : ℕ} [NeZero N] [NeZero n] (hn : 2 ≤ n)
+  (A : YangMills.RG.Plaquette.Config 4 N n) (Q : YangMills.RG.BalabanCubeBridge.ConcreteCube N) :
+  YangMills.RG.BalabanCubeBridge.cubeEqCost A Q - 2 * YangMills.RG.BalabanCubeBridge.cubeFaceCost A Q ≤
+    YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n
+-- YangMills/RG/BalabanLatticeCube.lean
+def YangMills.RG.BalabanCubeBridge.totalEqCost : (n : ℕ) →
+  {N : ℕ} → [inst : NeZero N] → [NeZero n] → YangMills.RG.Plaquette.Config 4 N n → ℝ :=
+fun n {N} [NeZero N] [NeZero n] A => ∑ Q, YangMills.RG.BalabanCubeBridge.cubeEqCost A Q
+-- YangMills/RG/BalabanCubeBounds.lean
+theorem YangMills.RG.BalabanCubeBridge.blockMap_cubeShadow_pointwise {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n)
+  {δ : ℝ} (hd : 0 ≤ δ) (A : YangMills.RG.Plaquette.Config 4 (2 * L) n) :
+  YangMills.RG.BalabanCubeBridge.totalEqCost n (YangMills.RG.blockMap L A) -
+      8 * YangMills.RG.BlockMono.totalWilsonCost n (YangMills.RG.blockMap L A) ≤
+    32 / 3 * √(Sun.beta ↑n) * δ * YangMills.RG.BlockMono.totalWilsonCost n (YangMills.RG.blockMap L A) +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * ↑(YangMills.RG.Balaban.blocks A δ).card
+-- YangMills/RG/ConcreteGaugeRGStep.lean
+def YangMills.RG.effectiveMeasure.{u_1} : {d : ℕ} →
+  [inst : NeZero d] →
+    {G : Type u_1} →
+      [inst_1 : Group G] →
+        [inst_2 : MeasurableSpace G] →
+          (M : ℕ) →
+            [inst_3 : NeZero M] →
+              MeasureTheory.Measure (YangMills.GaugeConfig d (2 * M) G) →
+                MeasureTheory.Measure (YangMills.GaugeConfig d M G) :=
+fun {d} [NeZero d] {G} [Group G] [MeasurableSpace G] M [NeZero M] μ =>
+  MeasureTheory.Measure.map (YangMills.RG.blockMap M) μ
+-- YangMills/RG/BalabanCubeExpectation.lean
+theorem YangMills.RG.BalabanCubeBridge.effectiveMeasure_cubeShadow_of_count {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n)
+  {δ K : ℝ} (hd : 0 ≤ δ) (μ : MeasureTheory.Measure (YangMills.RG.Plaquette.Config 4 (2 * L) n))
+  [MeasureTheory.IsProbabilityMeasure μ]
+  (hk : ∫ (A : YangMills.RG.Plaquette.Config 4 (2 * L) n), ↑(YangMills.RG.Balaban.blocks A δ).card ∂μ ≤ K) :
+  ∫ (V : YangMills.GaugeConfig 4 L (YangMills.RG.Plaquette.SU n)),
+      YangMills.RG.BalabanCubeBridge.totalEqCost n V -
+        8 * YangMills.RG.BlockMono.totalWilsonCost n V ∂YangMills.RG.effectiveMeasure L μ ≤
+    32 / 3 * √(Sun.beta ↑n) * δ *
+        ∫ (V : YangMills.GaugeConfig 4 L (YangMills.RG.Plaquette.SU n)),
+          YangMills.RG.BlockMono.totalWilsonCost n V ∂YangMills.RG.effectiveMeasure L μ +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * K
+-- YangMills/RG/BalabanChessboardProof.lean
+theorem YangMills.RG.BalabanCubeBridge.intensive_cubeShadow {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n) {δ β : ℝ}
+  (hd : 0 < δ) (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.parityThreshold n δ ≤ β) :
+  (∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.BalabanCubeBridge.totalEqCost n V -
+          8 *
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+      ↑L ^ 4 ≤
+    32 / 3 * √(Sun.beta ↑n) * δ *
+        ((∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+          ↑L ^ 4) +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * Real.exp (-β * δ ^ 2 / (384 * ↑n))
+-- YangMills/RG/BalabanChessboard.lean
+def YangMills.RG.BalabanCubeBridge.planeFaces : (N : ℕ) →
+  YangMills.RG.BlockMono.Plane 4 → Finset (YangMills.ConcretePlaquette 4 N) :=
+fun N π => {p | p.dir1 = (↑π).1 ∧ p.dir2 = (↑π).2}
+-- YangMills/RG/BalabanChessboard.lean
+theorem YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard._proof_1 : NeZero (3 + 1)
+-- YangMills/RG/BalabanChessboard.lean
+def YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard : (N n : ℕ) → [NeZero N] → [NeZero n] → ℝ → ℝ → Prop :=
+fun N n [NeZero N] [NeZero n] β δ =>
+  ∀ (π : YangMills.RG.BlockMono.Plane 4),
+    ∀ S ⊆ YangMills.RG.BalabanCubeBridge.planeFaces N π,
+      (YangMills.RG.Balaban.gibbs N n β).real (YangMills.RG.Plaquette.bad n δ S) ≤
+        (YangMills.RG.Balaban.gibbs N n β).real
+            (YangMills.RG.Plaquette.bad n δ (YangMills.RG.BalabanCubeBridge.planeFaces N π)) ^
+          (↑S.card / ↑N ^ 4)
+-- YangMills/RG/BalabanChessboard.lean
+theorem YangMills.RG.BalabanCubeBridge.uniform_peierls_faces_of_chessboard {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ}
+  (hd : 0 < δ) (hb : 0 ≤ β) (hβ : 32 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √224) ≤ β)
+  (hchess : YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard (2 * L) n β δ)
+  (S : Finset (YangMills.ConcretePlaquette 4 (2 * L))) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Plaquette.bad n δ S) ≤
+    Real.exp (-β * δ ^ 2 * ↑S.card / (48 * ↑n))
+-- YangMills/RG/BalabanChessboard.lean
+theorem YangMills.RG.BalabanCubeBridge.uniformThreshold._proof_1 : (31 + 1).AtLeastTwo
+-- YangMills/RG/BalabanChessboard.lean
+theorem YangMills.RG.BalabanCubeBridge.uniformThreshold._proof_2 : (223 + 1).AtLeastTwo
+-- YangMills/RG/BalabanChessboard.lean
+theorem YangMills.RG.BalabanCubeBridge.uniformThreshold._proof_3 : (95 + 1).AtLeastTwo
+-- YangMills/RG/BalabanChessboard.lean
+def YangMills.RG.BalabanCubeBridge.uniformThreshold : ℕ → ℝ → ℝ :=
+fun n δ => max (32 * ↑n / δ ^ 2 * YangMills.RG.Balaban.entropy n (δ / √224)) (96 * ↑n * Real.log 96 / δ ^ 2)
+-- YangMills/RG/BalabanChessboard.lean
+theorem YangMills.RG.BalabanCubeBridge.uniform_peierls_of_chessboard {L n : ℕ} [NeZero L] [NeZero n] {δ β : ℝ}
+  (hd : 0 < δ) (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.uniformThreshold n δ ≤ β)
+  (hchess : YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard (2 * L) n β δ) (B : Finset (YangMills.FinBox 4 L)) :
+  (YangMills.RG.Balaban.gibbs (2 * L) n β).real (YangMills.RG.Balaban.contains n δ B) ≤
+    Real.exp (-β * δ ^ 2 * ↑B.card / (96 * ↑n))
+-- YangMills/RG/BalabanCubeBridge.lean
+theorem YangMills.RG.BalabanCubeBridge.intensive_cubeShadow_of_chessboard {L n : ℕ} [NeZero L] [NeZero n] (hn : 2 ≤ n)
+  {δ β : ℝ} (hd : 0 < δ) (hb : 0 ≤ β) (hβ : YangMills.RG.BalabanCubeBridge.uniformThreshold n δ ≤ β)
+  (hchess : YangMills.RG.BalabanCubeBridge.SinglePlaneChessboard (2 * L) n β δ) :
+  (∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+        YangMills.RG.BalabanCubeBridge.totalEqCost n V -
+          8 *
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+      ↑L ^ 4 ≤
+    32 / 3 * √(Sun.beta ↑n) * δ *
+        ((∫ (V : YangMills.GaugeConfig 4 L ↥(Matrix.specialUnitaryGroup (Fin n) ℂ)),
+            YangMills.RG.BlockMono.totalWilsonCost n
+              V ∂YangMills.RG.effectiveMeasure L (YangMills.RG.Balaban.gibbs (2 * L) n β)) /
+          ↑L ^ 4) +
+      16 * YangMills.RG.BalabanCubeBridge.cubeExcessCeiling n * Real.exp (-β * δ ^ 2 / (96 * ↑n))
+-- YangMills/RG/Sun/Special.lean
+def Sun.special : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.G ι → Prop :=
+fun {ι} [Fintype ι] [DecidableEq ι] x => (↑x).det = 1
+-- YangMills/RG/Sun/Basic.lean
+def Sun.dot : {ι : Type} → [Fintype ι] → Sun.M ι → Sun.M ι → ℝ :=
+fun {ι} [Fintype ι] a b => Sun.tr (a * star b)
+-- YangMills/RG/Sun/Basic.lean
+def Sun.ns : {ι : Type} → [Fintype ι] → Sun.M ι → ℝ :=
+fun {ι} [Fintype ι] a => Sun.dot a a
+-- YangMills/RG/Sun/Key.lean
+def Sun.Flat : {ι : Type} → [Fintype ι] → [DecidableEq ι] → ℝ → Sun.M ι → Prop :=
+fun {ι} [Fintype ι] [DecidableEq ι] k x => ‖x * star x‖ ≤ k * Sun.ns x
+-- YangMills/RG/Sun/Special.lean
+theorem Sun.special_flat {ι : Type} [Fintype ι] [DecidableEq ι] (hn : 2 ≤ Fintype.card ι) {x y : Sun.G ι}
+  (hx : Sun.special x) (hy : Sun.special y) : Sun.Flat (√(Sun.beta (Sun.dim ι))) (↑x - ↑y)
+-- YangMills/RG/Sun/Basic.lean
+constructor Sun.Hex.mk : {ι : Type} →
+  [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.G ι → Sun.Hex ι
+-- YangMills/RG/Sun/Basic.lean
+structure Sun.Hex (ι : Type) [Fintype ι] [DecidableEq ι] : Type
+number of parameters: 3
+fields:
+  Sun.Hex.a : Sun.G ι
+  Sun.Hex.b : Sun.G ι
+  Sun.Hex.c : Sun.G ι
+  Sun.Hex.d : Sun.G ι
+  Sun.Hex.e : Sun.G ι
+  Sun.Hex.f : Sun.G ι
+constructor:
+  Sun.Hex.mk {ι : Type} [Fintype ι] [DecidableEq ι] (a b c d e f : Sun.G ι) : Sun.Hex ι
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.Hex.a : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.1
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.Hex.b : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.2
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.Hex.c : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.3
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.Hex.d : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.4
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.Hex.e : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.5
+-- YangMills/RG/Sun/Basic.lean
+@[reducible] def Sun.Hex.f : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.G ι :=
+fun ι [Fintype ι] [DecidableEq ι] self => self.6
+-- YangMills/RG/Sun/Key.lean
+def Sun.Hex.Good : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ → Prop :=
+fun {ι} [Fintype ι] [DecidableEq ι] h k =>
+  Sun.Flat k (↑h.a - ↑h.b) ∧
+    Sun.Flat k (↑h.c - ↑h.b) ∧
+      Sun.Flat k (↑h.c - ↑h.d) ∧ Sun.Flat k (↑h.e - ↑h.d) ∧ Sun.Flat k (↑h.e - ↑h.f) ∧ Sun.Flat k (↑h.a - ↑h.f)
+-- YangMills/RG/Sun/Basic.lean
+theorem Sun.Hex.R._proof_1 : (1 + 1).AtLeastTwo
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.W : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.M ι :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => ↑h.a * star ↑h.b * ↑h.c * star ↑h.d * ↑h.e * star ↑h.f
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.z : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Sun.M ι :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => ↑h.a - ↑h.b + ↑h.c - ↑h.d + ↑h.e - ↑h.f
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.R : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => 2 * Sun.dim ι - 2 * Sun.tr h.W - Sun.ns h.z
+-- YangMills/RG/Sun/Key.lean
+theorem Sun.Hex.P._proof_1 : (3 + 1).AtLeastTwo
+-- YangMills/RG/Sun/Basic.lean
+def Sun.cost : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.G ι → Sun.G ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] x y => Sun.dim ι - Sun.dot ↑x ↑y
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.N0 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => √(Sun.cost h.a h.b + Sun.cost h.d h.e)
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.N1 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => √(Sun.cost h.b h.c + Sun.cost h.e h.f)
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.N2 : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => √(Sun.cost h.c h.d + Sun.cost h.f h.a)
+-- YangMills/RG/Sun/Key.lean
+def Sun.Hex.P : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => 4 * h.N0 * h.N1 * h.N2
+-- YangMills/RG/Sun/Key.lean
+theorem Sun.Hex.key {ι : Type} [Fintype ι] [DecidableEq ι] {k : ℝ} (h : Sun.Hex ι) (hk : 0 ≤ k) (g : h.Good k) :
+  h.R ≤ k * h.P
+-- YangMills/RG/Sun/Special.lean
+def Sun.Hex.SU : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → Prop :=
+fun {ι} [Fintype ι] [DecidableEq ι] h =>
+  Sun.special h.a ∧ Sun.special h.b ∧ Sun.special h.c ∧ Sun.special h.d ∧ Sun.special h.e ∧ Sun.special h.f
+-- YangMills/RG/Sun/Bounds.lean
+def Sun.Hex.defect : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => h.R / Sun.dim ι
+-- YangMills/RG/Sun/Bounds.lean
+def Sun.Hex.pairs : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h =>
+  √((Sun.cost h.a h.b + Sun.cost h.d h.e) / Sun.dim ι) * √((Sun.cost h.b h.c + Sun.cost h.e h.f) / Sun.dim ι) *
+    √((Sun.cost h.c h.d + Sun.cost h.f h.a) / Sun.dim ι)
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.Sh : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h =>
+  Sun.cost h.a h.d + Sun.cost h.b h.e + Sun.cost h.c h.f + (Sun.dim ι - Sun.tr h.W)
+-- YangMills/RG/Sun/Bounds.lean
+def Sun.Hex.equators : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => h.Sh / Sun.dim ι
+-- YangMills/RG/Sun/Basic.lean
+def Sun.Hex.Sf : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h =>
+  Sun.cost h.a h.b + Sun.cost h.b h.c + Sun.cost h.c h.d + Sun.cost h.d h.e + Sun.cost h.e h.f + Sun.cost h.f h.a
+-- YangMills/RG/Sun/Bounds.lean
+def Sun.Hex.faces : {ι : Type} → [inst : Fintype ι] → [inst_1 : DecidableEq ι] → Sun.Hex ι → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] h => h.Sf / Sun.dim ι
+-- YangMills/RG/Sun/Special.lean
+theorem Sun.Hex.special_bounds {ι : Type} [Fintype ι] [DecidableEq ι] (h : Sun.Hex ι) (hn : 2 ≤ Fintype.card ι)
+  (hs : h.SU) :
+  h.defect ≤ 4 * √(Sun.dim ι * Sun.beta (Sun.dim ι)) * h.pairs ∧
+    h.equators - 2 * h.faces ≤ √(Sun.dim ι * Sun.beta (Sun.dim ι)) * (2 / (3 * √3)) * h.faces * √h.faces ∧
+      h.equators ≤ 8 / 3 * h.faces ∧ h.equators - 2 * h.faces ≤ 2
+-- YangMills/RG/Sun/Odd.lean
+theorem Sun.odd_gap {ι : Type} [Fintype ι] [DecidableEq ι] (hn : 2 ≤ Fintype.card ι) (ho : Odd (Fintype.card ι))
+  (h : Sun.Hex ι) (hs : h.SU) : h.equators - 2 * h.faces ≤ 1 + Real.cos (Real.pi / Sun.dim ι)
